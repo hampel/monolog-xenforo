@@ -1,5 +1,5 @@
 {
-	"description": "Monolog logging service for XenForo add-ons",
+	"description": "A PSR-3 logger for XenForo add-ons with file, email and Slack output",
 	"license": "MIT",
 	"require": {
 		"php": ">=7.4",

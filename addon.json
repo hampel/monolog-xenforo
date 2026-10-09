@@ -1,7 +1,7 @@
 {
     "legacy_addon_id": "Monolog",
     "title": "Monolog Logging Service",
-    "description": "Monolog logging service for XenForo add-ons",
+    "description": "A PSR-3 logger for XenForo add-ons with file, email and Slack output",
     "version_id": 5000412,
     "version_string": "5.0.4a2",
     "dev": "Simon Hampel",
