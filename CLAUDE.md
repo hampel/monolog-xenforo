@@ -337,7 +337,9 @@ whole CLI:
   XenForo 2.2. Extend Symfony's `Command` directly, and return `0` / `1` rather than
   `Command::SUCCESS`, which XenForo 2.2's console fork may lack.
 - A private helper named `run()` collides with `Command::run()`, which is public. The tests load
-  both command classes through `XF\Cli\Runner::isValidCommandClass()` to catch either.
+  every command class through the test framework's `assertConsoleCommandsLoad()`, which walks
+  `Cli/Command/` the way XenForo's runner does, to catch either — and assert the list it returns
+  whole, so a command added without a test fails too.
 
 **Check the exit code unpiped** — `vendor/bin/phpunit >/dev/null 2>&1; echo $?` — because a
 pipeline reports its last command's status, and `| tail` reports 0 whatever happened.

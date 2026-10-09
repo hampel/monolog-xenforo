@@ -133,15 +133,16 @@ What the suite covers:
   nothing is locked; a locked option shown with its value, no input and off the save list; a
   section switched off in `config.php` locking every option in it; and a save through XenForo's
   own controller leaving a locked option's stored value untouched.
-- **`tests/Feature/CommandsTest.php`** — `monolog:config` and `monolog:validate`: both load as
-  valid XenForo commands; config shows each source and writes nothing; `--unattended` sends
-  nothing; an email level below Warning warns, under `--unattended` too, as does an email channel
-  below it or a channel level that is not a level; the sweep's file count follows its own channel's
-  level, counting only its own records when another record quotes one (a mail transport logging
-  what it sent); a wrong count prints the lines; an unwritable path, a bad factory and a probe
-  that throws each exit 1 without ending the run; `--strict` turns warnings-only into exit 2 and
-  changes nothing else, across all seven combinations; no handlers at all is a warning; and a
-  deduplication store that cannot be written is a warning, checked only when email or Slack is on.
+- **`tests/Feature/CommandsTest.php`** — `monolog:config` and `monolog:validate`: every class under
+  `Cli/Command/` loads as XenForo loads it, and they are exactly these two; config shows each source
+  and writes nothing; `--unattended` sends nothing; an email level below Warning warns, under
+  `--unattended` too, as does an email channel below it or a channel level that is not a level; the
+  sweep's file count follows its own channel's level, counting only its own records when another
+  record quotes one (a mail transport logging what it sent); a wrong count prints the lines; an
+  unwritable path, a bad factory and a probe that throws each exit 1 without ending the run;
+  `--strict` turns warnings-only into exit 2 and changes nothing else, across all seven
+  combinations; no handlers at all is a warning; and a deduplication store that cannot be written is
+  a warning, checked only when email or Slack is on.
 - **`tests/Feature/ConfigStackTest.php`** — `handlers`, `processors` and `formatter` from
   `config.php`: added to the stack, built only with the logger, seen by the setup event, and a bad
   entry skipped and reported rather than thrown.

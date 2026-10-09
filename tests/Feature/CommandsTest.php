@@ -24,16 +24,16 @@ class CommandsTest extends TestCase
 
 	/**
 	 * XenForo loads every add-on's command classes to list them, so one that cannot load takes down
-	 * every command in cmd.php, not only its own.
+	 * every command in cmd.php, not only its own. The walk finds every class under Cli/Command the
+	 * way XenForo's runner does, and the list is asserted whole, so a command added with no test
+	 * fails here too.
 	 */
-	public function test_both_commands_are_valid_xenforo_commands()
+	public function test_every_command_class_is_one_xenforo_can_load()
 	{
-		$runner = new \XF\Cli\Runner();
-		$isValid = new \ReflectionMethod($runner, 'isValidCommandClass');
-		$isValid->setAccessible(true);
+		$commands = $this->assertConsoleCommandsLoad();
+		sort($commands);
 
-		$this->assertTrue($isValid->invoke($runner, Config::class));
-		$this->assertTrue($isValid->invoke($runner, Validate::class));
+		$this->assertSame([Config::class, Validate::class], $commands);
 	}
 
 	public function test_config_shows_each_setting_and_where_it_comes_from()
