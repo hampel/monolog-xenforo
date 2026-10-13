@@ -1,4 +1,4 @@
-# Monolog logging service for XenForo add-ons
+# Monolog PSR-3 logging service for XenForo add-ons
 
 Gives every XenForo add-on a PSR-3 logger, backed by [Monolog](https://github.com/Seldaek/monolog),
 writing to a log file and optionally sending errors by email or to Slack. It is for add-on
