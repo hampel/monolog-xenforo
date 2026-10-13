@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 5.0.4 (2026-10-13)
+
+- new: declares the Slack webhook as a secret through the `hampel_admin_api_redaction` code event,
+  for an add-on that reports a forum's configuration with secrets removed
+- the add-on's description in the admin panel now says what it does
+
 ## 5.0.3 (2026-10-09)
 
 - the README, the install warning shown on an untested XenForo version, and the code event's
