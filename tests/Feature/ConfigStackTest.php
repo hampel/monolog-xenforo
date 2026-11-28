@@ -67,18 +67,19 @@ class ConfigStackTest extends TestCase
 
 	public function test_the_factories_are_not_called_until_the_logger_is_built()
 	{
-		$called = false;
-		$this->setConfig('monolog', ['handlers' => [function () use (&$called)
+		$factory = new \stdClass();
+		$factory->called = false;
+		$this->setConfig('monolog', ['handlers' => [function () use ($factory)
 		{
-			$called = true;
+			$factory->called = true;
 			return new TestHandler();
 		}]]);
 
 		$monolog = $this->app()['monolog'];
-		$this->assertFalse($called, 'not when config.php is read, before add-on classes can load');
+		$this->assertFalse($factory->called, 'not when config.php is read, before add-on classes can load');
 
 		$monolog->channel('myaddon');
-		$this->assertTrue($called);
+		$this->assertTrue($factory->called);
 	}
 
 	public function test_listeners_to_the_setup_event_see_the_configured_handlers()

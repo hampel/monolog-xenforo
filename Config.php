@@ -89,6 +89,8 @@ class Config
 
 	/**
 	 * The `level` within a section, as Monolog's number; null if absent or not a level.
+	 *
+	 * @return key-of<\Hampel\Monolog\Option\FileMinimumLogLevel::LEVELS>|null
 	 */
 	public static function level(string $section): ?int
 	{
@@ -100,7 +102,8 @@ class Config
 	/**
 	 * A level by name, any case, or by number: 'warning', 'WARNING' and 300 are all Warning.
 	 *
-	 * @param int|string $value
+	 * @param mixed $value whatever config.php holds, which may be neither
+	 * @return key-of<\Hampel\Monolog\Option\FileMinimumLogLevel::LEVELS>|null
 	 */
 	public static function toLevel($value): ?int
 	{
@@ -125,7 +128,7 @@ class Config
 	 * The `channels` within a section: channel name => Monolog's level number. An entry whose level
 	 * is not a level is left out, so that channel takes the section's level.
 	 *
-	 * @return array<string, int>
+	 * @return array<string, key-of<\Hampel\Monolog\Option\FileMinimumLogLevel::LEVELS>>
 	 */
 	public static function channelLevels(string $section): array
 	{

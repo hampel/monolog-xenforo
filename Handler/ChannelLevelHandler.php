@@ -37,6 +37,12 @@ class ChannelLevelHandler implements HandlerInterface
 		$this->lowest = min(array_merge([$level], array_values($channels)));
 	}
 
+	/**
+	 * Monolog 2 asks with `['level' => ...]` alone and Monolog 3 with the whole record, so the
+	 * channel may be missing - see the class docblock.
+	 *
+	 * @param array<string, mixed>|\ArrayAccess<string, mixed> $record
+	 */
 	public function isHandling($record): bool
 	{
 		$channel = $record['channel'] ?? null;

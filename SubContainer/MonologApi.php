@@ -62,7 +62,7 @@ class MonologApi extends AbstractSubContainer
 				return null;
 			}
 
-			return $this->byChannel('file', FileMinimumLogLevel::get(), function (int $level) use ($c, $file)
+			return $this->byChannel('file', FileMinimumLogLevel::get(), /** @param key-of<\Hampel\Monolog\Option\FileMinimumLogLevel::LEVELS> $level */ function (int $level) use ($c, $file)
 			{
 				$handler = new StreamHandler($file, $level);
 				$handler->setFormatter($c['formatter.file']);
@@ -253,7 +253,8 @@ class MonologApi extends AbstractSubContainer
 	 * One output's handler, built at its level - or, when config.php sets levels for some channels,
 	 * built at the lowest of them behind a ChannelLevelHandler that applies each channel's own.
 	 *
-	 * @param callable(int): ?HandlerInterface $build
+	 * @param key-of<\Hampel\Monolog\Option\FileMinimumLogLevel::LEVELS> $level
+	 * @param callable(key-of<\Hampel\Monolog\Option\FileMinimumLogLevel::LEVELS>): ?HandlerInterface $build
 	 */
 	private function byChannel(string $section, int $level, callable $build): ?HandlerInterface
 	{
