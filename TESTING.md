@@ -15,6 +15,10 @@ needs a person.
   reports a forum's configuration: the Slack webhook, as an option member and under
   `$config['monolog']`. Fires only where such an add-on defines the event; nothing here depends on
   it. `SecretsDeclarationTest` checks the declaration against the options and against the code.
+- `hampel_admin_api_validate` — declares `monolog:validate`'s checks to the same kind of add-on,
+  which runs the ones marked safe over HTTP and returns only their outcomes. The checks are
+  `Check/HealthCheck.php`'s; every one that only reads is marked safe, and the stack, which runs
+  `config.php`'s factories, is not. Fires only where such an add-on defines the event.
 
 **Code events defined**
 
@@ -133,6 +137,11 @@ What the suite covers:
   nothing is locked; a locked option shown with its value, no input and off the save list; a
   section switched off in `config.php` locking every option in it; and a save through XenForo's
   own controller leaving a locked option's stored value untouched.
+- **`tests/Unit/ValidateDeclarationTest.php`** — the checks declared to an admin API add-on:
+  every public method of `HealthCheck` is declared and every declaration is a method; the command
+  renders each one; ids and labels meet the endpoint's contract, labels counted in bytes; only the
+  stack is withheld from the API; every check returns rows of three strings with a known outcome;
+  and the Slack webhook is in no row with Slack on. Each guard was mutation-tested.
 - **`tests/Feature/CommandsTest.php`** — `monolog:config` and `monolog:validate`: every class under
   `Cli/Command/` loads as XenForo loads it, and they are exactly these two; config shows each source
   and writes nothing; `--unattended` sends nothing; an email level below Warning warns, under

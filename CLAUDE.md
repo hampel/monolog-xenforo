@@ -53,6 +53,7 @@ The moving parts, and where each is wired:
 | `Config.php` | nothing — static calls | reads `$config['monolog']`, including level names |
 | `XF/Admin/Controller/Tools.php` | class extension of `XF\Admin\Controller\Tools` | the ACP *Test Monolog* page |
 | `Test/*.php` | `Listener::appAdminSetup` as the `monolog.test` factory | the routine that page runs |
+| `Check/HealthCheck.php` | nothing — `monolog:validate` constructs it, and so may an admin API add-on | the checks `monolog:validate` prints, as rows of outcome, label and detail |
 
 **`Listener::adminApiRedaction()` declares the add-on's secrets** — the Slack webhook, as
 `monologSlack.webhook` and as `monolog.slack.webhook` under `$config['monolog']` — for an admin
@@ -61,6 +62,15 @@ an event nobody defines never fires. **A new option, a new member of an array op
 `config.php` key must be decided in the same commit** — declared, or added to
 `SecretsDeclarationTest::NOT_SECRETS` with its reason. The test fails on a member that reads like
 a credential as well as an id, because this add-on's one secret is a member.
+
+**`Listener::adminApiValidate()` declares `monolog:validate`'s checks** to the same add-on, which
+runs the ones marked `api` over HTTP and returns their outcomes, never their text. That is why the
+checks live in `Check/HealthCheck.php` and not in the command: the endpoint calls its public
+methods by name, and one class is what keeps the two callers from drifting. **Every check that only
+reads is marked `api`; `stack()` is not**, because it calls `config.php`'s factories, which are
+arbitrary code. The level sweep stays in the command, since it sends. **A new check is declared in
+the same commit that adds it** — `ValidateDeclarationTest` fails otherwise, and also pins which
+checks are API-safe. `get*` methods on `HealthCheck` are helpers for the command, not checks.
 
 **`Test/` is not the PHPUnit suite.** It is the ACP diagnostic behind *Tools > Checks and tests >
 Test Monolog*, which writes one message at every level so an admin can see where they land. The
@@ -314,7 +324,9 @@ or JSON layout — because another record can quote one. A mail transport that l
 transmissions writes the emailed copy, run id and all, into the same file; on a production forum
 that read as "9 of 8". A line that mentions the run is reported, and a wrong count prints them.
 
-**Extend `monolog:validate` whenever logging gains a new dependency on the environment.** The
+**Extend `monolog:validate` whenever logging gains a new dependency on the environment** — as a
+method on `Check/HealthCheck.php` returning rows, rendered by the command and declared to the Admin
+API, as above. The
 rendering is `Cli/RendersReport.php`, a copy of `hampel/console-report`'s layout, because that
 package needs PHP 8.3: it pads with `mb_str_pad()`, native only from 8.3, and XenForo does not ship
 the polyfill that supplies it below that. XenForo's own `symfony/console` is not the obstacle.

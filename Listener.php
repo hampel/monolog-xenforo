@@ -50,4 +50,32 @@ class Listener
 			'config' => ['monolog' => ['monolog.slack.webhook']],
 		];
 	}
+
+	/**
+	 * Tells Hampel/AdminApi which of monolog:validate's checks it may run over HTTP, where it
+	 * returns their outcomes and never their text. On a forum without the Admin API nothing fires
+	 * this, and nothing here depends on it.
+	 *
+	 * Every check that only reads is marked `api`. Over HTTP the log file and deduplication checks
+	 * run as the web server, which is the user that writes those files - a better answer than the
+	 * command gives. The stack is declared without it: it calls config.php's factories, which are
+	 * arbitrary code. The level sweep is not a check here at all, since it sends.
+	 *
+	 * @param array $validators add-on id => ['class' => ..., 'checks' => [id => [...]]]
+	 */
+	public static function adminApiValidate(array &$validators)
+	{
+		$validators['Hampel/Monolog'] = [
+			'class' => \Hampel\Monolog\Check\HealthCheck::class,
+			'checks' => [
+				'environment' => ['label' => 'XenForo and Monolog versions', 'method' => 'environment', 'api' => true],
+				'config_values' => ['label' => 'Logging settings in config.php', 'method' => 'configValues', 'api' => true],
+				'email_level' => ['label' => 'Email alert level', 'method' => 'emailLevel', 'api' => true],
+				'slack_level' => ['label' => 'Slack alert level', 'method' => 'slackLevel', 'api' => true],
+				'deduplication' => ['label' => 'Alert deduplication store', 'method' => 'deduplication', 'api' => true],
+				'log_file' => ['label' => 'Log file', 'method' => 'logFile', 'api' => true],
+				'stack' => ['label' => 'Logging handlers and config.php factories', 'method' => 'stack'],
+			],
+		];
+	}
 }
