@@ -299,6 +299,16 @@ vendor/bin/phpunit --testsuite Feature            # one suite
 vendor/bin/phpunit --filter EmailTest             # one class
 ```
 
+**PHPStan runs on `hampel/xenforo-phpstan`**, at the level `phpstan.neon` sets, with the reason
+the climb stopped written beside it. It reads Monolog 2 only, so a fix must hold for Monolog 3 too:
+a record parameter gets a docblock type, never a native one. Check the forum's generated stubs with
+`--check` rather than regenerating them, since every add-on on the forum reads the same set:
+
+```bash
+vendor/bin/xenforo-phpstan generate --check
+vendor/bin/phpstan analyse
+```
+
 **`monolog:config` and `monolog:validate`** (`Cli/Command/`) follow the convention the house uses
 for `app:config` and `app:validate`: config reads and prints, validate exercises the real thing,
 four outcomes (`[ ok ]`, `[warn]`, `[fail]`, and a blank `[    ]` for a check that did not apply),

@@ -111,6 +111,13 @@ Both runs must pass. Check the exit code with the command unpiped —
 status. `tests/Feature/Monolog3SimulationTest.php` proves the second run really loaded Monolog 3
 and psr/log 3.
 
+**PHPStan** analyses the add-on and its tests at the level in `phpstan.neon`, against Monolog 2:
+
+```bash
+vendor/bin/xenforo-phpstan generate --check     # the forum's stubs are current; writes nothing
+vendor/bin/phpstan analyse
+```
+
 **Each test starts from this add-on's defaults**: `tests/TestCase.php` clears
 `$config['monolog']` and sets every Monolog option to its default value, whatever the install's own
 `config.php` and options page hold. Without it, a developer trying a setting changes what the suite
