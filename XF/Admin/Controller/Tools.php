@@ -15,7 +15,7 @@ class Tools extends XFCP_Tools
 		{
 			$test = $this->filter('test', 'str');
 
-			/** @var AbstractTest $tester */
+			/** @var \Hampel\Monolog\Test\AbstractTest|null $tester */
 			$tester = $this->app->container()->create('monolog.test', $test, [$this]);
 			if ($tester)
 			{

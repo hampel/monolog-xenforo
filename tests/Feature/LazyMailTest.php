@@ -68,7 +68,8 @@ class LazyMailTest extends TestCase
 
 			protected function doSend(SentMessage $message): void
 			{
-				$subject = $message->getOriginalMessage()->getSubject();
+				$original = $message->getOriginalMessage();
+				$subject = $original instanceof \Symfony\Component\Mime\Email ? $original->getSubject() : null;
 				$this->subjects[] = $subject;
 				$this->logger->debug('Transmission sent', ['subject' => $subject]);
 			}
