@@ -31,6 +31,13 @@ class FileMinimumLogLevel extends AbstractConfigurableOption
 	protected const OPTION = 'monologFileMinimumLogLevel';
 	protected const DEFAULT_LEVEL = Logger::WARNING;
 
+	/**
+	 * The stored level, or the default for anything that is not one. The select offers only levels,
+	 * but a save can arrive some other way, and Monolog 3 throws building a handler at a number
+	 * that is not a level - which would stop every channel writing.
+	 *
+	 * @return key-of<self::LEVELS>
+	 */
 	public static function get()
 	{
 		$level = Config::level(static::SECTION);
@@ -39,9 +46,7 @@ class FileMinimumLogLevel extends AbstractConfigurableOption
 			return $level;
 		}
 
-		$level = \XF::options()->{static::OPTION};
-
-		return empty($level) ? static::DEFAULT_LEVEL : $level;
+		return Config::toLevel(\XF::options()->{static::OPTION}) ?? static::DEFAULT_LEVEL;
 	}
 
 	public static function lockedValue(): ?string
@@ -51,6 +56,21 @@ class FileMinimumLogLevel extends AbstractConfigurableOption
 		return $level === null ? null : self::LEVELS[$level];
 	}
 
+	/**
+	 * A number that is not a level is saved as the default, as get() would read it anyway.
+	 *
+	 * @param mixed $value
+	 */
+	protected static function verifyValue(&$value, Option $option): bool
+	{
+		$value = Config::toLevel($value) ?? static::DEFAULT_LEVEL;
+
+		return true;
+	}
+
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderControl(Option $option, array $htmlParams): string
 	{
 		$value = $option->option_value ?: $option->default_value;

@@ -36,6 +36,23 @@ class ChannelTest extends TestCase
 	}
 
 	/**
+	 * Monolog 3 throws building a handler at a number that is not a level, so a stored one would
+	 * stop every channel writing; Monolog 2 accepted it. Run under MONOLOG3=1 to see the first.
+	 */
+	public function test_a_stored_level_that_is_not_a_level_still_writes_at_the_default()
+	{
+		$this->setOption('monologFileMinimumLogLevel', 123);
+
+		$logger = $this->app()['monolog']->channel('myaddon');
+		$logger->notice('below warning');
+		$logger->warning('at warning');
+
+		$lines = $this->logLines();
+		$this->assertCount(1, $lines);
+		$this->assertStringContainsString('myaddon.WARNING: at warning', $lines[0]);
+	}
+
+	/**
 	 * 4.x pushed the default handlers onto a shared logger, so whether a logger carried them
 	 * depended on what had been resolved earlier in the request.
 	 */

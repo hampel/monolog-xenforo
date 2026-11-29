@@ -41,6 +41,41 @@ class OptionTest extends TestCase
 	}
 
 	/**
+	 * A stored number that is not a level - the select offers only levels, but a save can arrive
+	 * some other way - is the default. Monolog 3 throws building a handler at one.
+	 */
+	public function test_a_stored_number_that_is_not_a_level_falls_back_to_the_default()
+	{
+		$this->setOption('monologFileMinimumLogLevel', 123);
+		$this->setOption('monologEmailMinimumLogLevel', 123);
+
+		$this->assertSame(300, FileMinimumLogLevel::get());
+		$this->assertSame(400, EmailMinimumLogLevel::get());
+	}
+
+	/** A fresh install stores default_value verbatim, which is the string "300". */
+	public function test_a_stored_level_string_is_returned_as_a_number()
+	{
+		$this->setOption('monologFileMinimumLogLevel', '400');
+
+		$this->assertSame(400, FileMinimumLogLevel::get());
+	}
+
+	public function test_the_option_replaces_a_number_that_is_not_a_level_with_the_default()
+	{
+		/** @var \XF\Entity\Option $option */
+		$option = \XF::em()->find('XF:Option', 'monologEmailMinimumLogLevel');
+
+		$value = 123;
+		$this->assertTrue(EmailMinimumLogLevel::verifyOption($value, $option));
+		$this->assertSame(400, $value);
+
+		$value = '500';
+		$this->assertTrue(EmailMinimumLogLevel::verifyOption($value, $option));
+		$this->assertSame(500, $value, 'a level arrives from the form as a string');
+	}
+
+	/**
 	 * A fresh install holds the option's default_value verbatim - XenForo copies it into
 	 * option_value on insert without casting - so "disabled" arrives as the string "0" until an
 	 * admin saves the options page and XenForo stores a real false.
