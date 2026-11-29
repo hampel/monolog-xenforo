@@ -150,9 +150,9 @@ class SlackTest extends TestCase
 		$channel->error('it broke');
 		$channel->close();
 
-		$errors = $this->getErrorFake()->getExceptions();
+		$errors = $this->loggedErrorMessages();
 		$this->assertCount(1, $errors);
-		$message = $errors[0]['message'];
+		$message = $errors[0];
 		$this->assertStringContainsString('Monolog: posting to Slack failed', $message);
 		$this->assertStringNotContainsString('secret', $message);
 	}

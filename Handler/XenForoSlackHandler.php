@@ -83,7 +83,7 @@ class XenForoSlackHandler extends MailHandler
 	 * One message for the batch: a line naming the site and the count, then an attachment per
 	 * record, up to MAX_ATTACHMENTS.
 	 *
-	 * @param array<int, Record> $records Monolog 2 arrays or Monolog 3 LogRecords - SlackRecord takes either
+	 * @param array<Record> $records Monolog 2 arrays or Monolog 3 LogRecords - SlackRecord takes either
 	 * @return array<string, mixed>
 	 */
 	public function payload(array $records): array

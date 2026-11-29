@@ -111,7 +111,7 @@ Both runs must pass. Check the exit code with the command unpiped —
 status. `tests/Feature/Monolog3SimulationTest.php` proves the second run really loaded Monolog 3
 and psr/log 3.
 
-**PHPStan** analyses the add-on and its tests at the level in `phpstan.neon`, against Monolog 2:
+**PHPStan** analyses the add-on and its tests at level max, against Monolog 2:
 
 ```bash
 vendor/bin/xenforo-phpstan generate --check     # the forum's stubs are current; writes nothing

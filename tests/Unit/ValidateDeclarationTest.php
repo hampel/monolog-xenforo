@@ -115,7 +115,18 @@ class ValidateDeclarationTest extends TestCase
 		foreach ($this->checkMethods() AS $method)
 		{
 			// the rows' own text: json_encode would escape the slashes, and the URL could never match
-			$text = implode("\n", array_merge(...$checks->$method()));
+			$rows = $checks->$method();
+			$this->assertIsArray($rows);
+			$text = '';
+			foreach ($rows AS $row)
+			{
+				$this->assertIsArray($row);
+				foreach ($row AS $cell)
+				{
+					$this->assertIsString($cell);
+					$text .= $cell . "\n";
+				}
+			}
 			$this->assertStringNotContainsString($webhook, $text, $method);
 		}
 	}

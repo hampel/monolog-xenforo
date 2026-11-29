@@ -114,7 +114,9 @@ class CommandsTest extends TestCase
 					{
 						if ($record['level'] === 400)
 						{
-							\XF::app()->get('monolog')->channel('mailer')->debug('Transmission', ['content' => $record['message']]);
+							/** @var \Hampel\Monolog\SubContainer\MonologApi $monolog */
+							$monolog = \XF::app()->get('monolog');
+							$monolog->channel('mailer')->debug('Transmission', ['content' => $record['message']]);
 						}
 
 						return false;
@@ -348,10 +350,10 @@ class CommandsTest extends TestCase
 
 		[, $output] = $this->runCommand(new Validate());
 
-		$errors = $this->getErrorFake()->getExceptions();
+		$errors = $this->loggedErrorMessages();
 		$this->assertCount(1, $errors);
-		$this->assertStringStartsWith('Monolog: posting to Slack failed', $errors[0]['message']);
-		$this->assertStringNotContainsString('secret', $errors[0]['message']);
+		$this->assertStringStartsWith('Monolog: posting to Slack failed', $errors[0]);
+		$this->assertStringNotContainsString('secret', $errors[0]);
 		$this->assertStringNotContainsString('secret', $output);
 	}
 
@@ -501,7 +503,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('cannot connect', $output);
 		$this->assertStringContainsString('Level sweep', $output, 'the run carried on past it');
 
-		$logged = array_column($this->getErrorFake()->getExceptions(), 'message');
+		$logged = $this->loggedErrorMessages();
 		$this->assertCount(1, $logged);
 		$this->assertStringStartsWith('Monolog: monolog:validate - stack: ', $logged[0]);
 	}

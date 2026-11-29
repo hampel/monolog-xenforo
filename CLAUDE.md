@@ -299,10 +299,21 @@ vendor/bin/phpunit --testsuite Feature            # one suite
 vendor/bin/phpunit --filter EmailTest             # one class
 ```
 
-**PHPStan runs on `hampel/xenforo-phpstan`**, at the level `phpstan.neon` sets, with the reason
-the climb stopped written beside it. It reads Monolog 2 only, so a fix must hold for Monolog 3 too:
-a record parameter gets a docblock type, never a native one. Check the forum's generated stubs with
-`--check` rather than regenerating them, since every add-on on the forum reads the same set:
+**PHPStan runs on `hampel/xenforo-phpstan` at level max**, and every ignore in `phpstan.neon`
+carries its reason. Three rules keep it there without breaking anything that runs:
+
+- **Shipped code is typed in docblocks only.** The floor is PHP 7.4, several methods override
+  XenForo's untyped ones, and a native type on a record breaks one Monolog or the other.
+- **A record is Monolog's `Record` shape**, imported with `@phpstan-import-type Record from
+  \Monolog\Logger`. PHPStan reads Monolog 2 only; Monolog 3's `LogRecord` offers the same keys
+  through `ArrayAccess`, so the type holds for both, and `MONOLOG3=1` is what proves it.
+- **Check what XenForo really passes before narrowing a `mixed`.** An option renderer's
+  `inputName` is an `XF\PreEscaped`, and an `is_string()` guard emptied it; the options page
+  test caught that, and is why a narrowing needs the suite run, not only PHPStan.
+
+PHPStan analyses the tests at the 7.4 floor too, so anything 7.4 cannot declare goes in a docblock
+there as well. Check the forum's generated stubs with `--check` rather than regenerating them,
+since every add-on on the forum reads the same set:
 
 ```bash
 vendor/bin/xenforo-phpstan generate --check

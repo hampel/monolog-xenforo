@@ -106,6 +106,9 @@ class Log
 	 */
 	public static function getMonolog($logger = 'default'): LoggerInterface
 	{
-		return \XF::app()->get('monolog')->channel('xenforo');
+		/** @var \Hampel\Monolog\SubContainer\MonologApi $monolog XenForo's container is untyped */
+		$monolog = \XF::app()->get('monolog');
+
+		return $monolog->channel('xenforo');
 	}
 }

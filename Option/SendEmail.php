@@ -25,7 +25,14 @@ class SendEmail extends AbstractConfigurableOption
 
 		$email = Config::string('email', 'to') ?? (\XF::options()->monologSendEmail['email'] ?? '');
 
-		return empty($email) ? \XF::options()->contactEmailAddress : $email;
+		if (!empty($email))
+		{
+			return $email;
+		}
+
+		$contact = \XF::options()->contactEmailAddress;
+
+		return is_string($contact) ? $contact : '';
 	}
 
 	public static function lockedValue(): ?string

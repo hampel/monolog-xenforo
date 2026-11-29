@@ -138,10 +138,17 @@ class Validate extends Command
 	{
 		$run = bin2hex(random_bytes(4));
 		$db = \XF::db();
-		$errorsBefore = (int) $db->fetchOne('SELECT MAX(error_id) FROM xf_error_log');
+		$lastError = $db->fetchOne('SELECT MAX(error_id) FROM xf_error_log');
+		$errorsBefore = is_numeric($lastError) ? (int) $lastError : 0;
 		$offset = $path !== null && is_file($path) ? (int) filesize($path) : 0;
 
-		$logger = \XF::app()->get('monolog')->channel('monolog-validate');
+		/** @var \Hampel\Monolog\SubContainer\MonologApi $monolog XenForo's container is untyped */
+		$monolog = \XF::app()->get('monolog');
+		$logger = $monolog->channel('monolog-validate');
+		if (!$logger instanceof \Monolog\Logger)
+		{
+			throw new \LogicException('the monolog-validate channel is not a Monolog logger');
+		}
 		foreach (self::LEVELS AS $level)
 		{
 			$logger->log($level, "monolog:validate {$run}: {$level}", ['event' => 'monolog.validate', 'probe' => true, 'run' => $run]);

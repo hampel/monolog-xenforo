@@ -14,7 +14,9 @@ class Site extends AbstractConfigurableOption
 	{
 		$site = Config::string('site') ?? (string) (\XF::options()->monologSite ?? '');
 
-		return $site !== '' ? $site : ContextProcessor::siteFromBoardUrl((string) \XF::options()->boardUrl);
+		$boardUrl = \XF::options()->boardUrl;
+
+		return $site !== '' ? $site : ContextProcessor::siteFromBoardUrl(is_string($boardUrl) ? $boardUrl : '');
 	}
 
 	public static function lockedValue(): ?string

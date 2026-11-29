@@ -136,6 +136,27 @@ abstract class TestCase extends BaseTestCase
 	}
 
 	/**
+	 * The messages of what the faked error handler recorded, in order.
+	 *
+	 * @return list<string>
+	 */
+	protected function loggedErrorMessages(): array
+	{
+		$errors = $this->getErrorFake()->getExceptions();
+		$this->assertIsArray($errors);
+
+		$messages = [];
+		foreach ($errors AS $error)
+		{
+			$this->assertIsArray($error);
+			$this->assertIsString($error['message']);
+			$messages[] = $error['message'];
+		}
+
+		return $messages;
+	}
+
+	/**
 	 * One JSON log line as an array, failing the test if it is not one.
 	 *
 	 * @return array<mixed>

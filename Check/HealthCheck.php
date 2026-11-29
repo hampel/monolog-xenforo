@@ -279,7 +279,9 @@ class HealthCheck
 	 */
 	public function stack(): array
 	{
-		$logger = $this->app->get('monolog')->channel('monolog-validate');
+		/** @var \Hampel\Monolog\SubContainer\MonologApi $monolog XenForo's container is untyped */
+		$monolog = $this->app->get('monolog');
+		$logger = $monolog->channel('monolog-validate');
 		$handlers = $logger instanceof \Monolog\Logger ? $logger->getHandlers() : [];
 		// works now and bites later: nothing is broken, and the first error on this forum is lost
 		$rows = [$handlers

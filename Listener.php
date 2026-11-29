@@ -29,6 +29,7 @@ class Listener
 
 		$container->factory('monolog.test', function($class, array $params, Container $c) use ($app)
 		{
+			/** @var class-string<\Hampel\Monolog\Test\AbstractTest> $class */
 			$class = \XF::stringToClass($class, '\%s\Test\%s');
 			$class = $app->extendClass($class);
 

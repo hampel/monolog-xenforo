@@ -27,8 +27,10 @@ class FileMinimumLogLevel extends AbstractConfigurableOption
 	];
 
 	protected const DEPENDS_ON = 'file';
+	/** @var 'file'|'email'|'slack' the config.php section whose `level` sets this option */
 	protected const SECTION = 'file';
 	protected const OPTION = 'monologFileMinimumLogLevel';
+	/** @var key-of<self::LEVELS> */
 	protected const DEFAULT_LEVEL = Logger::WARNING;
 
 	/**

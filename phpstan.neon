@@ -4,7 +4,7 @@ includes:
     - vendor/hampel/xenforo-test-framework/extension.neon
 
 parameters:
-    level: 9
+    level: max
 
     paths:
         - .
@@ -35,10 +35,33 @@ parameters:
                 - Option/EmailSubject.php
                 - Option/SendEmail.php
                 - Option/Site.php
-        # Monolog 3's enum, reached only when MONOLOG3=1 loads Monolog 3; PHPStan sees Monolog 2.
+        # Two test processors, untyped like every processor here so they run on Monolog 2 and 3.
+        -
+            identifier: offsetAccess.nonOffsetAccessible
+            path: tests/Feature/ConfigStackTest.php
+            count: 3
+        -
+            identifier: offsetAccess.nonOffsetAccessible
+            path: tests/Feature/SetupEventTest.php
+            count: 3
+        # Monolog 3's enum, reached only when MONOLOG3=1 loads Monolog 3; PHPStan sees Monolog 2,
+        # so the class is unknown and what its cases() returns is mixed.
         -
             identifier: class.notFound
             message: '#Monolog\\Level#'
+            path: tests/Unit/OptionTest.php
+            count: 1
+        -
+            identifier: foreach.nonIterable
+            path: tests/Unit/OptionTest.php
+            count: 1
+        -
+            identifier: property.nonObject
+            message: '#\$(name|value) on mixed#'
+            path: tests/Unit/OptionTest.php
+            count: 2
+        -
+            identifier: offsetAccess.invalidOffset
             path: tests/Unit/OptionTest.php
             count: 1
         # Monolog 2's SlackRecord asks for a record already formatted, but reads only its raw fields;
