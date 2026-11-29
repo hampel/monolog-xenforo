@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 5.0.5 (2026-11-29)
+
+- new: declares `monolog:validate`'s checks through the `hampel_admin_api_validate` code event, so
+  an admin API add-on can run the read-only ones over HTTP
+- fix: a stored log level that is not a level made every log call throw under Monolog 3; the
+  level's default now applies
+- fix: a missing email deduplication timeout broke building the email handler; it now falls back
+  to 300 seconds
+- fix: the `monolog:validate` level sweep no longer fails on a log file it cannot open
+
 ## 5.0.4 (2026-10-13)
 
 - new: declares the Slack webhook as a secret through the `hampel_admin_api_redaction` code event,
