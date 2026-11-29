@@ -223,6 +223,11 @@ stack and the levels on that machine. What follows is what it cannot.
   connection, so nothing here proves Slack accepts the message. Create an incoming webhook in a
   test workspace, enable *Post to Slack*, run *Test Monolog*, and confirm one message arrives with
   an attachment per record at Error or above.
+- **The declared checks through an admin API add-on, over HTTP.** `ValidateDeclarationTest` pins
+  the declaration, and the add-on's own runner was called in-process on a development forum, but no
+  request has gone through the endpoint. On a forum with one installed, ask it to validate
+  `Hampel/Monolog` and confirm six checks return outcomes, `stack` is skipped, and no row carries a
+  webhook or a path.
 - **The PHP 7.4 floor.** The suite runs on PHP 8.3 only. Lint the release zip on a PHP 7.4 install.
 - **After any `composer update`, confirm every runtime package still accepts PHP 7.4.** The
   platform pin is 8.3 so the test framework installs, which means Composer no longer stops a
