@@ -32,8 +32,7 @@ class SecretsDeclarationTest extends TestCase
 			// a member must be one the option actually has
 			if (isset($parts[1]))
 			{
-				$option = json_decode($this->readFile($file), true);
-				$this->assertContains($parts[1], $option['sub_options'],
+				$this->assertContains($parts[1], $this->subOptions($file),
 					"{$path} is not a member of {$parts[0]}");
 			}
 		}
@@ -58,8 +57,7 @@ class SecretsDeclarationTest extends TestCase
 			}
 
 			$file = $this->addOnRoot() . "/_output/options/{$optionId}.json";
-			$option = json_decode($this->readFile($file), true);
-			foreach ($option['sub_options'] ?? [] AS $member)
+			foreach ($this->subOptions($file) AS $member)
 			{
 				$path = "{$optionId}.{$member}";
 				if (preg_match(self::CREDENTIAL, $member) && !in_array($path, $decided, true)
@@ -101,6 +99,22 @@ class SecretsDeclarationTest extends TestCase
 	private function declared(): array
 	{
 		return $this->declarations()['Hampel/Monolog'] + ['options' => [], 'config' => []];
+	}
+
+	/**
+	 * An option's array members, as _output/options/ records them.
+	 *
+	 * @return string[]
+	 */
+	private function subOptions(string $file): array
+	{
+		$option = json_decode($this->readFile($file), true);
+		$this->assertIsArray($option, $file);
+		$members = $option['sub_options'] ?? [];
+		$this->assertIsArray($members, $file);
+		$this->assertContainsOnlyString($members, $file);
+
+		return array_values($members);
 	}
 
 	/** @return string[] */

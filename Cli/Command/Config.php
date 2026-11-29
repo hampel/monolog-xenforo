@@ -55,7 +55,7 @@ class Config extends Command
 
 		$this->heading('Monolog');
 		$addOn = $app->addOnManager()->getById('Hampel/Monolog');
-		$this->detail('add-on', $addOn ? (string) $addOn->getJson()['version_string'] : '');
+		$this->detail('add-on', $addOn ? $addOn->version_string : '');
 		$this->detail('XenForo', \XF::$version . (MonologApi::isTestedOnThisXenForo() ? '' : ' - not yet tested with this add-on'));
 		$this->detail('Monolog', self::monologVersion());
 		$this->detail('config.php', MonologConfig::all() ? "has a \$config['monolog'] block" : '');

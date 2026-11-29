@@ -25,12 +25,12 @@ class NewChannelTest extends TestCase
 
 	public function test_new_channel_returns_a_psr3_logger(): void
 	{
-		$this->assertInstanceOf(LoggerInterface::class, $this->app()['monolog']->newChannel('myaddon'));
+		$this->assertInstanceOf(LoggerInterface::class, $this->monolog()->newChannel('myaddon'));
 	}
 
 	public function test_a_record_at_the_file_level_is_written_under_the_channel_name(): void
 	{
-		$this->app()['monolog']->newChannel('myaddon')->warning('something happened', ['a' => 'b']);
+		$this->monolog()->newChannel('myaddon')->warning('something happened', ['a' => 'b']);
 
 		$lines = $this->logLines();
 
@@ -45,7 +45,7 @@ class NewChannelTest extends TestCase
 	{
 		$this->setOption('monologFileMinimumLogLevel', 300); // WARNING
 
-		$this->app()['monolog']->newChannel('myaddon')->info('too quiet');
+		$this->monolog()->newChannel('myaddon')->info('too quiet');
 
 		$this->assertSame([], $this->logLines());
 	}
@@ -54,7 +54,7 @@ class NewChannelTest extends TestCase
 	{
 		$this->setOption('monologFileMinimumLogLevel', 100); // DEBUG
 
-		$this->app()['monolog']->newChannel('myaddon')->debug('verbose');
+		$this->monolog()->newChannel('myaddon')->debug('verbose');
 
 		$this->assertCount(1, $this->logLines());
 	}
@@ -63,7 +63,7 @@ class NewChannelTest extends TestCase
 	{
 		$this->setOption('monologLogFile', ['enabled' => false, 'logfile' => 'monolog.log']);
 
-		$this->app()['monolog']->newChannel('myaddon')->error('nowhere to go');
+		$this->monolog()->newChannel('myaddon')->error('nowhere to go');
 
 		$this->assertSame([], $this->logLines());
 	}
@@ -72,7 +72,7 @@ class NewChannelTest extends TestCase
 	{
 		$this->setOption('monologLogFile', ['enabled' => true, 'logfile' => 'custom.log']);
 
-		$this->app()['monolog']->newChannel('myaddon')->error('elsewhere');
+		$this->monolog()->newChannel('myaddon')->error('elsewhere');
 
 		$this->assertSame([], $this->logLines());
 		$this->assertCount(1, $this->logLines('custom.log'));
@@ -80,8 +80,8 @@ class NewChannelTest extends TestCase
 
 	public function test_each_channel_writes_under_its_own_name(): void
 	{
-		$this->app()['monolog']->newChannel('first')->warning('one');
-		$this->app()['monolog']->newChannel('second')->warning('two');
+		$this->monolog()->newChannel('first')->warning('one');
+		$this->monolog()->newChannel('second')->warning('two');
 
 		$lines = $this->logLines();
 
@@ -95,7 +95,7 @@ class NewChannelTest extends TestCase
 		$this->setOption('monologAddVisitorExtra', true);
 		$this->actingAsMember(['user_id' => 123, 'username' => 'Visitor']);
 
-		$this->app()['monolog']->newChannel('myaddon')->warning('who did this');
+		$this->monolog()->newChannel('myaddon')->warning('who did this');
 
 		$this->assertStringEndsWith('{"visitor":{"userid":123,"username":"Visitor"}}', $this->logLines()[0]);
 	}
@@ -104,7 +104,7 @@ class NewChannelTest extends TestCase
 	{
 		$this->actingAsMember(['user_id' => 123, 'username' => 'Visitor']);
 
-		$this->app()['monolog']->newChannel('myaddon')->warning('who did this');
+		$this->monolog()->newChannel('myaddon')->warning('who did this');
 
 		$this->assertStringNotContainsString('visitor', $this->logLines()[0]);
 	}

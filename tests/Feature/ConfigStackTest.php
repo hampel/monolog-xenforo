@@ -24,7 +24,7 @@ class ConfigStackTest extends TestCase
 		$handler = new TestHandler();
 		$this->setConfig('monolog', ['handlers' => [function () use ($handler) { return $handler; }]]);
 
-		$this->app()['monolog']->channel('myaddon')->warning('to both');
+		$this->monolog()->channel('myaddon')->warning('to both');
 
 		$this->assertTrue($handler->hasWarningThatContains('to both'));
 		$this->assertCount(1, $this->logLines(), 'the log file still receives it');
@@ -46,7 +46,7 @@ class ConfigStackTest extends TestCase
 			};
 		}]]);
 
-		$this->app()['monolog']->channel('myaddon')->warning('processed');
+		$this->monolog()->channel('myaddon')->warning('processed');
 
 		$this->assertStringContainsString('{"from_config":true}', $this->logLines()[0]);
 	}
@@ -60,7 +60,7 @@ class ConfigStackTest extends TestCase
 			],
 		]);
 
-		$this->app()['monolog']->channel('myaddon')->warning('custom');
+		$this->monolog()->channel('myaddon')->warning('custom');
 
 		$this->assertSame(['myaddon|custom'], $this->logLines());
 	}
@@ -75,7 +75,7 @@ class ConfigStackTest extends TestCase
 			return new TestHandler();
 		}]]);
 
-		$monolog = $this->app()['monolog'];
+		$monolog = $this->monolog();
 		$this->assertFalse($factory->called, 'not when config.php is read, before add-on classes can load');
 
 		$monolog->channel('myaddon');
@@ -94,7 +94,7 @@ class ConfigStackTest extends TestCase
 			}
 		);
 
-		$this->app()['monolog']->channel('myaddon');
+		$this->monolog()->channel('myaddon');
 
 		$this->assertIsArray($seen, 'the setup event did not fire');
 		$this->assertContains($configured, $seen);
@@ -122,7 +122,7 @@ class ConfigStackTest extends TestCase
 	{
 		$this->setConfig('monolog', $key === 'file.formatter' ? ['file' => ['formatter' => $entry]] : [$key => [$entry]]);
 
-		$this->app()['monolog']->channel('myaddon')->warning('still logged');
+		$this->monolog()->channel('myaddon')->warning('still logged');
 
 		$this->assertCount(1, $this->logLines());
 		$errors = array_values($this->getErrors());
@@ -141,6 +141,7 @@ class ConfigStackTest extends TestCase
 	{
 		$calls = 0;
 		$root = dirname(__DIR__, 2);
+		/** @var \SplFileInfo $file */
 		foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root)) AS $file)
 		{
 			$path = $file->getPathname();

@@ -112,10 +112,12 @@ class Validate extends Command
 	/**
 	 * Prints one check's rows. A check that throws is logged and printed as a failure under the
 	 * label given here, by probe(), so no check can end the run.
+	 *
+	 * @param callable(): array<int, array{string, string, string}> $check
 	 */
 	private function rows(string $label, callable $check): void
 	{
-		foreach ((array) $this->probe($label, $check) AS [$outcome, $rowLabel, $detail])
+		foreach ($this->probe($label, $check) ?? [] AS [$outcome, $rowLabel, $detail])
 		{
 			switch ($outcome)
 			{
@@ -209,6 +211,7 @@ class Validate extends Command
 			$this->checkSkip('slack', 'Slack is off');
 		}
 
+		/** @var array<int, array{message: string}> $errors the column is text, not null */
 		$errors = $db->fetchAll('SELECT message FROM xf_error_log WHERE error_id > ? ORDER BY error_id', $errorsBefore);
 		$errors
 			? $this->checkFail('server error log', count($errors) . ' new: ' . strtok($errors[0]['message'], "\n"))
@@ -278,7 +281,7 @@ class Validate extends Command
 		if (is_array($json))
 		{
 			return ($json['channel'] ?? '') === 'monolog-validate'
-				&& strpos((string) ($json['message'] ?? ''), $prefix) === 0;
+				&& is_string($json['message'] ?? null) && strpos($json['message'], $prefix) === 0;
 		}
 
 		return (bool) preg_match('/^\[[^\]]*\] monolog-validate\.[A-Z]+: ' . preg_quote($prefix, '/') . '/', $line);

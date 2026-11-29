@@ -31,7 +31,7 @@ class EmailTest extends TestCase
 
 	public function test_a_record_at_the_email_level_is_sent_when_the_channel_closes(): void
 	{
-		$channel = $this->app()['monolog']->newChannel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('it broke');
 
 		$this->assertNoMailSent();
@@ -54,7 +54,7 @@ class EmailTest extends TestCase
 
 	public function test_a_record_below_the_email_level_is_not_sent(): void
 	{
-		$channel = $this->app()['monolog']->newChannel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->warning('only a warning');
 		$channel->close();
 
@@ -65,7 +65,7 @@ class EmailTest extends TestCase
 	{
 		$this->setOption('monologSendEmail', ['enabled' => false, 'email' => 'logs@example.com']);
 
-		$channel = $this->app()['monolog']->newChannel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('it broke');
 		$channel->close();
 
@@ -79,7 +79,7 @@ class EmailTest extends TestCase
 			'contactEmailAddress' => 'contact@example.com',
 		]);
 
-		$channel = $this->app()['monolog']->newChannel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('it broke');
 		$channel->close();
 
@@ -91,7 +91,7 @@ class EmailTest extends TestCase
 
 	public function test_records_in_one_request_arrive_in_one_email(): void
 	{
-		$channel = $this->app()['monolog']->newChannel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('first');
 		$channel->critical('second');
 		$channel->close();
@@ -101,7 +101,7 @@ class EmailTest extends TestCase
 
 	public function test_a_repeated_record_within_the_timeout_is_not_sent_again(): void
 	{
-		$channel = $this->app()['monolog']->newChannel('myaddon');
+		$channel = $this->channel('myaddon');
 
 		$channel->error('same again');
 		$channel->close();

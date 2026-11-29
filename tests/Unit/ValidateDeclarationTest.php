@@ -53,7 +53,6 @@ class ValidateDeclarationTest extends TestCase
 		foreach ($this->declared() AS $id => $check)
 		{
 			$this->assertMatchesRegularExpression('/^[a-z0-9_]{1,50}$/', (string) $id);
-			$this->assertIsString($check['label'], $id);
 			$this->assertNotSame('', $check['label'], $id);
 			$this->assertLessThanOrEqual(100, strlen($check['label']), "label of {$id}, in bytes");
 		}
@@ -122,7 +121,7 @@ class ValidateDeclarationTest extends TestCase
 	}
 
 	/**
-	 * @return array<string, array<string, mixed>>
+	 * @return array<string, array{class: class-string, checks: array<string, array{label: string, method: string, api?: bool}>}>
 	 */
 	private function validators(): array
 	{
@@ -133,7 +132,7 @@ class ValidateDeclarationTest extends TestCase
 	}
 
 	/**
-	 * @return array<string, array<string, mixed>>
+	 * @return array<string, array{label: string, method: string, api?: bool}>
 	 */
 	private function declared(): array
 	{

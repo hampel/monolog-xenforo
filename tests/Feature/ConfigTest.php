@@ -20,7 +20,7 @@ class ConfigTest extends TestCase
 
 	public function test_without_a_config_block_the_option_decides(): void
 	{
-		$this->app()['monolog']->channel('myaddon')->error('from the option');
+		$this->monolog()->channel('myaddon')->error('from the option');
 
 		$this->assertCount(1, $this->logLines('monolog.log'));
 	}
@@ -29,7 +29,7 @@ class ConfigTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['path' => $this->internalData . '/absolute/app.log']]);
 
-		$this->app()['monolog']->channel('myaddon')->error('to an absolute path');
+		$this->monolog()->channel('myaddon')->error('to an absolute path');
 
 		$this->assertSame([], $this->logLines('monolog.log'));
 		$this->assertCount(1, $this->logLines('absolute/app.log'));
@@ -39,7 +39,7 @@ class ConfigTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['path' => 'logs/app.log']]);
 
-		$this->app()['monolog']->channel('myaddon')->error('relative');
+		$this->monolog()->channel('myaddon')->error('relative');
 
 		$this->assertCount(1, $this->logLines('logs/app.log'));
 	}
@@ -49,7 +49,7 @@ class ConfigTest extends TestCase
 		$this->setOption('monologLogFile', ['enabled' => false, 'logfile' => 'monolog.log']);
 		$this->setConfig('monolog', ['file' => ['path' => 'app.log']]);
 
-		$this->app()['monolog']->channel('myaddon')->error('config wins');
+		$this->monolog()->channel('myaddon')->error('config wins');
 
 		$this->assertCount(1, $this->logLines('app.log'));
 	}
@@ -58,7 +58,7 @@ class ConfigTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => false]);
 
-		$this->app()['monolog']->channel('myaddon')->error('nowhere');
+		$this->monolog()->channel('myaddon')->error('nowhere');
 
 		$this->assertSame([], $this->logLines('monolog.log'));
 	}
@@ -68,21 +68,21 @@ class ConfigTest extends TestCase
 		$this->setConfig('monolog', ['file' => ['format' => 'json']]);
 		$this->setOption('monologAddVisitorExtra', true);
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->monolog()->channel('myaddon');
 		$channel->warning('first', ['count' => 3]);
 		$channel->error('second');
 
 		$lines = $this->logLines();
 		$this->assertCount(2, $lines);
 
-		$record = json_decode($lines[0], true);
-		$this->assertIsArray($record, 'each line is a JSON object on its own');
+		$record = $this->jsonLine($lines[0]);
 		$this->assertSame('first', $record['message']);
 		$this->assertSame(['count' => 3], $record['context']);
 		$this->assertSame('WARNING', $record['level_name']);
 		$this->assertSame(300, $record['level']);
 		$this->assertSame('myaddon', $record['channel']);
 		$this->assertArrayHasKey('datetime', $record);
+		$this->assertIsArray($record['extra']);
 		$this->assertArrayHasKey('visitor', $record['extra']);
 	}
 
@@ -90,9 +90,11 @@ class ConfigTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['format' => 'json']]);
 
-		$this->app()['monolog']->channel('myaddon')->error('failed', ['exception' => new \RuntimeException('boom')]);
+		$this->monolog()->channel('myaddon')->error('failed', ['exception' => new \RuntimeException('boom')]);
 
-		$record = json_decode($this->logLines()[0], true);
+		$record = $this->jsonLine($this->logLines()[0]);
+		$this->assertIsArray($record['context']);
+		$this->assertIsArray($record['context']['exception']);
 		$this->assertArrayHasKey('trace', $record['context']['exception']);
 	}
 
@@ -100,7 +102,7 @@ class ConfigTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['format' => 'yaml']]);
 
-		$this->app()['monolog']->channel('myaddon')->error('still written');
+		$this->monolog()->channel('myaddon')->error('still written');
 
 		$this->assertStringContainsString('] myaddon.ERROR: still written', $this->logLines()[0]);
 	}

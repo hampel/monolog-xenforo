@@ -361,6 +361,7 @@ class CommandsTest extends TestCase
 	 */
 	public function test_no_command_writes_grey_except_through_muted(): void
 	{
+		/** @var \SplFileInfo $file */
 		foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/Cli')) AS $file)
 		{
 			if ($file->getExtension() !== 'php')

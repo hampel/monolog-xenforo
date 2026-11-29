@@ -35,8 +35,8 @@ class UntestedXenForoTest extends TestCase
 	{
 		\XF::$versionId = MonologApi::UNTESTED_FROM + 11; // its first alpha
 
-		$this->app()['monolog']->channel('myaddon')->error('still here');
-		$this->app()['monolog']->newChannel('other')->error('and here');
+		$this->monolog()->channel('myaddon')->error('still here');
+		$this->monolog()->newChannel('other')->error('and here');
 		Log::error('and here too');
 
 		$this->assertCount(3, $this->logLines());

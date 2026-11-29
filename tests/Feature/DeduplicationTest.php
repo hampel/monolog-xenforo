@@ -90,7 +90,7 @@ class DeduplicationTest extends TestCase
 	{
 		$this->request('myaddon', 'already seen');
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('already seen');
 		$channel->error('new this time');
 		$channel->close();
@@ -132,10 +132,13 @@ class DeduplicationTest extends TestCase
 		$this->assertMatchesRegularExpression('/^\d+:[0-9a-f]{32}$/', $lines[0]);
 	}
 
-	/** @param array<string, mixed> $context */
+	/**
+	 * @param array<string, mixed> $context
+	 * @param \Psr\Log\LogLevel::* $level
+	 */
 	private function request(string $channel, string $message, array $context = [], string $level = 'error'): void
 	{
-		$logger = $this->app()['monolog']->channel($channel);
+		$logger = $this->channel($channel);
 		$logger->log($level, $message, $context);
 		$logger->close();
 	}

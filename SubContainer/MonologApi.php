@@ -68,7 +68,9 @@ class MonologApi extends AbstractSubContainer
 			return $this->byChannel('file', FileMinimumLogLevel::get(), /** @param key-of<\Hampel\Monolog\Option\FileMinimumLogLevel::LEVELS> $level */ function (int $level) use ($c, $file)
 			{
 				$handler = new StreamHandler($file, $level);
-				$handler->setFormatter($c['formatter.file']);
+				/** @var FormatterInterface $formatter XenForo's container is untyped; ours always is */
+				$formatter = $c['formatter.file'];
+				$handler->setFormatter($formatter);
 
 				return $handler;
 			});
@@ -188,7 +190,9 @@ class MonologApi extends AbstractSubContainer
 
 		$container['logger'] = function (Container $c)
 		{
+			/** @var HandlerInterface[] $handlers built by the 'handlers' entry above */
 			$handlers = $c['handlers'];
+			/** @var callable[] $processors built by the 'processors' entry above */
 			$processors = $c['processors'];
 
 			// the one place the stack can change: before the base logger exists, so no channel

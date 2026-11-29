@@ -167,6 +167,7 @@ class OptionTest extends TestCase
 		$value = ['enabled' => true, 'logfile' => 'logs/forum.log'];
 
 		$this->assertTrue(LogFile::verifyOption($value, $option));
+		$this->assertIsArray($value);
 		$this->assertSame('logs/forum.log', $value['logfile']);
 	}
 

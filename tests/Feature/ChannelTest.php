@@ -18,19 +18,19 @@ class ChannelTest extends TestCase
 
 	public function test_a_channel_is_a_psr3_logger(): void
 	{
-		$this->assertInstanceOf(LoggerInterface::class, $this->app()['monolog']->channel('myaddon'));
+		$this->assertInstanceOf(LoggerInterface::class, $this->monolog()->channel('myaddon'));
 	}
 
 	public function test_asking_for_a_channel_twice_returns_the_same_logger(): void
 	{
-		$monolog = $this->app()['monolog'];
+		$monolog = $this->monolog();
 
 		$this->assertSame($monolog->channel('myaddon'), $monolog->channel('myaddon'));
 	}
 
 	public function test_a_channel_writes_under_its_own_name(): void
 	{
-		$this->app()['monolog']->channel('myaddon')->warning('something happened');
+		$this->monolog()->channel('myaddon')->warning('something happened');
 
 		$this->assertStringContainsString('] myaddon.WARNING: something happened', $this->logLines()[0]);
 	}
@@ -43,7 +43,7 @@ class ChannelTest extends TestCase
 	{
 		$this->setOption('monologFileMinimumLogLevel', 123);
 
-		$logger = $this->app()['monolog']->channel('myaddon');
+		$logger = $this->monolog()->channel('myaddon');
 		$logger->notice('below warning');
 		$logger->warning('at warning');
 
@@ -58,7 +58,7 @@ class ChannelTest extends TestCase
 	 */
 	public function test_a_record_is_written_once_whatever_was_resolved_before_it(): void
 	{
-		$monolog = $this->app()['monolog'];
+		$monolog = $this->monolog();
 
 		$monolog->channel('first')->warning('one');
 		$monolog->channel('second')->warning('two');
@@ -69,7 +69,7 @@ class ChannelTest extends TestCase
 
 	public function test_new_channel_is_an_alias_for_channel(): void
 	{
-		$monolog = $this->app()['monolog'];
+		$monolog = $this->monolog();
 
 		$this->assertSame($monolog->channel('myaddon'), $monolog->newChannel('myaddon'));
 	}

@@ -18,7 +18,7 @@ class RequestIdTest extends TestCase
 
 	public function test_every_record_in_a_request_carries_the_same_id(): void
 	{
-		$monolog = $this->app()['monolog'];
+		$monolog = $this->monolog();
 		$monolog->channel('first')->warning('one');
 		$monolog->channel('second')->error('two');
 
@@ -60,7 +60,7 @@ class RequestIdTest extends TestCase
 	{
 		$this->withServer($server);
 
-		$this->app()['monolog']->channel('myaddon')->warning('matched to the access log');
+		$this->monolog()->channel('myaddon')->warning('matched to the access log');
 
 		$this->assertSame($expected, $this->requestId($this->logLines()[0]));
 	}
@@ -83,7 +83,7 @@ class RequestIdTest extends TestCase
 	{
 		$this->withServer(['HTTP_X_REQUEST_ID' => $value]);
 
-		$this->app()['monolog']->channel('myaddon')->warning('generated instead');
+		$this->monolog()->channel('myaddon')->warning('generated instead');
 
 		$this->assertCount(1, $this->logLines());
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}$/', $this->requestId($this->logLines()[0]));
@@ -93,7 +93,7 @@ class RequestIdTest extends TestCase
 	{
 		$this->setOption('monologAddRequestId', false);
 
-		$this->app()['monolog']->channel('myaddon')->warning('no id');
+		$this->monolog()->channel('myaddon')->warning('no id');
 
 		$this->assertStringNotContainsString('request_id', $this->logLines()[0]);
 	}
@@ -103,16 +103,18 @@ class RequestIdTest extends TestCase
 		$this->setOption('monologAddRequestId', false);
 		$this->setConfig('monolog', ['file' => ['format' => 'json']]);
 
-		$this->app()['monolog']->channel('myaddon')->warning('always');
+		$this->monolog()->channel('myaddon')->warning('always');
 
-		$this->assertArrayHasKey('request_id', json_decode($this->logLines()[0], true)['extra']);
+		$extra = $this->jsonLine($this->logLines()[0])['extra'];
+		$this->assertIsArray($extra);
+		$this->assertArrayHasKey('request_id', $extra);
 	}
 
 	public function test_config_php_can_switch_it_off(): void
 	{
 		$this->setConfig('monolog', ['request_id' => false]);
 
-		$this->app()['monolog']->channel('myaddon')->warning('off in config');
+		$this->monolog()->channel('myaddon')->warning('off in config');
 
 		$this->assertStringNotContainsString('request_id', $this->logLines()[0]);
 	}

@@ -21,7 +21,7 @@ class SetupEventTest extends TestCase
 	{
 		$this->fakesEvents();
 
-		$monolog = $this->app()['monolog'];
+		$monolog = $this->monolog();
 		$monolog->channel('first')->warning('one');
 		$monolog->channel('second')->warning('two');
 
@@ -38,7 +38,7 @@ class SetupEventTest extends TestCase
 			}
 		);
 
-		$this->app()['monolog']->channel('myaddon')->warning('to both');
+		$this->monolog()->channel('myaddon')->warning('to both');
 
 		$this->assertTrue($handler->hasWarningThatContains('to both'));
 		$this->assertCount(1, $this->logLines(), 'the default file handler is still there');
@@ -53,7 +53,7 @@ class SetupEventTest extends TestCase
 			}
 		);
 
-		$this->app()['monolog']->channel('myaddon')->error('nowhere');
+		$this->monolog()->channel('myaddon')->error('nowhere');
 
 		$this->assertSame([], $this->logLines());
 	}
@@ -76,7 +76,7 @@ class SetupEventTest extends TestCase
 			}
 		);
 
-		$this->app()['monolog']->channel('myaddon')->warning('processed');
+		$this->monolog()->channel('myaddon')->warning('processed');
 
 		$this->assertStringContainsString('{"added":"by a listener"}', $this->logLines()[0]);
 	}
@@ -91,7 +91,7 @@ class SetupEventTest extends TestCase
 			}
 		);
 
-		$this->app()['monolog']->channel('myaddon');
+		$this->monolog()->channel('myaddon');
 
 		$this->assertSame($this->app(), $received);
 	}

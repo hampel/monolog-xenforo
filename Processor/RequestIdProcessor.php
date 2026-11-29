@@ -12,6 +12,8 @@ use Monolog\Processor\ProcessorInterface;
  *
  * One instance per logger, which XenForo builds once per request, so one id per request.
  * Written for Monolog 2 and 3 alike - see VisitorProcessor.
+ *
+ * @phpstan-import-type Record from \Monolog\Logger
  */
 class RequestIdProcessor implements ProcessorInterface
 {
@@ -19,9 +21,9 @@ class RequestIdProcessor implements ProcessorInterface
 	private $id;
 
 	/**
-	 * @param array<string, mixed>|\ArrayAccess<string, mixed> $record
+	 * @param Record $record
 	 *
-	 * @return array<string, mixed>|\ArrayAccess<string, mixed>
+	 * @return Record
 	 */
 	public function __invoke($record)
 	{

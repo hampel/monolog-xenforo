@@ -113,6 +113,42 @@ abstract class TestCase extends BaseTestCase
 	}
 
 	/**
+	 * The `monolog` service, typed - XenForo's container hands back mixed.
+	 */
+	protected function monolog(): \Hampel\Monolog\SubContainer\MonologApi
+	{
+		$monolog = $this->app()['monolog'];
+		$this->assertInstanceOf(\Hampel\Monolog\SubContainer\MonologApi::class, $monolog);
+
+		return $monolog;
+	}
+
+	/**
+	 * A channel as the Monolog logger it is, for a test that needs close() - which the PSR-3
+	 * interface channel() promises does not have.
+	 */
+	protected function channel(string $name): \Monolog\Logger
+	{
+		$channel = $this->monolog()->channel($name);
+		$this->assertInstanceOf(\Monolog\Logger::class, $channel);
+
+		return $channel;
+	}
+
+	/**
+	 * One JSON log line as an array, failing the test if it is not one.
+	 *
+	 * @return array<mixed>
+	 */
+	protected function jsonLine(string $line): array
+	{
+		$record = json_decode($line, true);
+		$this->assertIsArray($record, "not a JSON object: {$line}");
+
+		return $record;
+	}
+
+	/**
 	 * One of this add-on's options as an entity, failing the test if the row is missing.
 	 */
 	protected function option(string $optionId): \XF\Entity\Option
@@ -145,6 +181,7 @@ abstract class TestCase extends BaseTestCase
 				new \RecursiveDirectoryIterator($this->internalDataPath, \FilesystemIterator::SKIP_DOTS),
 				\RecursiveIteratorIterator::CHILD_FIRST
 			);
+			/** @var \SplFileInfo $file */
 			foreach ($files AS $file)
 			{
 				$file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());

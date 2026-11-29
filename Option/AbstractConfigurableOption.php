@@ -164,14 +164,17 @@ abstract class AbstractConfigurableOption extends AbstractOption
 		$on = !empty($value[$onKey]);
 		$templater = static::getTemplater();
 
+		// XenForo's option macro passes it as PreEscaped, not a string
+		$inputName = $htmlParams['inputName'] ?? '';
+		$inputName = is_string($inputName) || $inputName instanceof \XF\PreEscaped ? (string) $inputName : '';
 		$textBox = $templater->formTextBox([
-			'name' => "{$htmlParams['inputName']}[{$valueKey}]",
+			'name' => "{$inputName}[{$valueKey}]",
 			'value' => $on ? ($value[$valueKey] ?? '') : $default,
 			'placeholder' => $placeholder,
 		]);
 
 		return $templater->formCheckBoxRow([], [[
-			'name' => "{$htmlParams['inputName']}[{$onKey}]",
+			'name' => "{$inputName}[{$onKey}]",
 			'value' => 1,
 			'selected' => $on,
 			'label' => $option->title,

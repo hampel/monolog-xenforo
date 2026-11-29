@@ -150,7 +150,9 @@ trait RendersReport
 	 * entry. No check may end the run: a validation that stops at its first problem hides the rest,
 	 * on the one occasion the whole list was wanted.
 	 *
-	 * @return mixed|null what the probe returned, or null if it threw
+	 * @template T
+	 * @param callable(): T $probe
+	 * @return T|null what the probe returned, or null if it threw
 	 */
 	protected function probe(string $label, callable $probe)
 	{

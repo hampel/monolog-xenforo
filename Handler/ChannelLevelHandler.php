@@ -13,6 +13,9 @@ use Monolog\Handler\HandlerInterface;
  * passes. Monolog 2 asks isHandling() with only a level and no channel, so without a channel this
  * answers for the lowest level, and handle() makes the exact decision. Untyped records, for
  * Monolog 2 and 3 alike - see LazyHandler.
+ *
+ * @phpstan-import-type Record from \Monolog\Logger
+ * @phpstan-import-type Level from \Monolog\Logger
  */
 class ChannelLevelHandler implements HandlerInterface
 {
@@ -41,7 +44,7 @@ class ChannelLevelHandler implements HandlerInterface
 	 * Monolog 2 asks with `['level' => ...]` alone and Monolog 3 with the whole record, so the
 	 * channel may be missing - see the class docblock.
 	 *
-	 * @param array<string, mixed>|\ArrayAccess<string, mixed> $record
+	 * @param array{level: Level, channel?: string} $record Monolog 2 passes the level alone
 	 */
 	public function isHandling($record): bool
 	{

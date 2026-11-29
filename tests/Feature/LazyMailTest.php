@@ -29,14 +29,14 @@ class LazyMailTest extends TestCase
 
 	public function test_creating_a_channel_does_not_build_the_mailer(): void
 	{
-		$this->app()['monolog']->channel('myaddon');
+		$this->channel('myaddon');
 
 		$this->assertFalse($this->app()->container()->isCached('mailer'));
 	}
 
 	public function test_a_record_below_the_email_level_does_not_build_the_mailer(): void
 	{
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->warning('only a warning');
 		$channel->close();
 
@@ -53,7 +53,7 @@ class LazyMailTest extends TestCase
 	{
 		$this->setOption('monologEmailMinimumLogLevel', 100); // Debug
 		$this->setOption('monologFileMinimumLogLevel', 100);
-		$channel = $this->app()['monolog']->channel('transport');
+		$channel = $this->channel('transport');
 
 		$transport = new class($channel) extends AbstractTransport
 		{
@@ -111,7 +111,7 @@ class LazyMailTest extends TestCase
 	 */
 	public function test_a_record_logged_while_the_email_is_sending_does_not_send_again(): void
 	{
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 
 		// a transport that logs its own activity at ERROR, as a mail add-on reporting a failure would
 		$transport = new class($channel) extends AbstractTransport

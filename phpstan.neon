@@ -4,7 +4,7 @@ includes:
     - vendor/hampel/xenforo-test-framework/extension.neon
 
 parameters:
-    level: 8
+    level: 9
 
     paths:
         - .
@@ -41,14 +41,13 @@ parameters:
             message: '#Monolog\\Level#'
             path: tests/Unit/OptionTest.php
             count: 1
-        # A record here is a Monolog 2 array or a Monolog 3 LogRecord, passed on unchanged; PHPStan
-        # sees Monolog 2 only, whose docblocks ask for its own array shape. See CLAUDE.md.
+        # Monolog 2's SlackRecord asks for a record already formatted, but reads only its raw fields;
+        # this handler sets no formatter, which is the case that docblock does not describe.
         -
             identifier: argument.type
-            message: '#^Parameter \#1 \$records? of method Monolog\\Handler\\(HandlerInterface::handleBatch|Slack\\SlackRecord::getSlackData)\(\)#'
-            paths:
-                - Handler/DeduplicatingHandler.php
-                - Handler/XenForoSlackHandler.php
+            message: '#SlackRecord::getSlackData\(\) expects#'
+            path: Handler/XenForoSlackHandler.php
+            count: 1
         # Always true to PHPStan, which sees Monolog 2; false in the MONOLOG3=1 run.
         -
             identifier: function.alreadyNarrowedType

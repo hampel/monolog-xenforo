@@ -83,7 +83,7 @@ class LogFile extends AbstractConfigurableOption
 	 */
 	protected static function verifyValue(&$value, Option $option): bool
 	{
-		$file = (string) ($value['logfile'] ?? '');
+		$file = is_array($value) && is_string($value['logfile'] ?? null) ? $value['logfile'] : '';
 
 		if ($file !== '' && !self::isInsideInternalData($file))
 		{

@@ -52,7 +52,12 @@ class SlackWebhook extends AbstractConfigurableOption
 	 */
 	protected static function verifyValue(&$value, Option $option): bool
 	{
-		$webhook = trim((string) ($value['webhook'] ?? ''));
+		if (!is_array($value))
+		{
+			$value = [];
+		}
+
+		$webhook = is_string($value['webhook'] ?? null) ? trim($value['webhook']) : '';
 		$value['webhook'] = $webhook;
 
 		if (!empty($value['enabled']) && !self::isWebhookUrl($webhook))

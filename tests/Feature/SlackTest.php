@@ -32,7 +32,7 @@ class SlackTest extends TestCase
 		$this->fakesHttp([]);
 		$this->setOption('monologSlack', ['enabled' => false, 'webhook' => '']);
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('not posted');
 		$channel->close();
 
@@ -43,7 +43,7 @@ class SlackTest extends TestCase
 	{
 		$this->fakesHttp([new Response(200, [], 'ok')]);
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('it broke', ['order_id' => 42]);
 
 		$this->assertNoHttpRequestSent();
@@ -65,7 +65,7 @@ class SlackTest extends TestCase
 	{
 		$this->fakesHttp([new Response(200, [], 'ok')]);
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('it broke');
 		$channel->close();
 
@@ -78,7 +78,7 @@ class SlackTest extends TestCase
 	{
 		$this->fakesHttp([]);
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->warning('only a warning');
 		$channel->close();
 
@@ -89,10 +89,10 @@ class SlackTest extends TestCase
 	{
 		$this->fakesHttp([new Response(200, [], 'ok')]);
 
-		$monolog = $this->app()['monolog'];
+		$monolog = $this->monolog();
 		$monolog->channel('first')->error('one');
 		$monolog->channel('second')->critical('two');
-		$monolog->channel('first')->close();
+		$this->channel('first')->close();
 
 		$this->assertHttpRequestSentTimes(1);
 		$this->assertSame('2 log records from example.com', $this->payload(0)['text']);
@@ -109,11 +109,13 @@ class SlackTest extends TestCase
 			$logger->error("error {$i}");
 		}
 
-		$payload = $handler->payload($capture->getRecords());
+		$payload = $this->slackShape($handler->payload($capture->getRecords()));
 
 		$this->assertSame('13 log records from example.com', $payload['text']);
 		$this->assertCount(XenForoSlackHandler::MAX_ATTACHMENTS + 1, $payload['attachments']);
-		$this->assertSame('and 3 more - see the log file', end($payload['attachments'])['text']);
+		$last = end($payload['attachments']);
+		$this->assertIsArray($last);
+		$this->assertSame('and 3 more - see the log file', $last['text']);
 	}
 
 	/**
@@ -144,7 +146,7 @@ class SlackTest extends TestCase
 			? new Response($failure, [], 'no_service')
 			: new ConnectException('cURL error 28: Connection timed out for ' . self::WEBHOOK, new Request('POST', self::WEBHOOK))]);
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('it broke');
 		$channel->close();
 
@@ -161,7 +163,7 @@ class SlackTest extends TestCase
 		$this->setOption('monologSlack', ['enabled' => false, 'webhook' => '']);
 		$this->setConfig('monolog', ['slack' => ['webhook' => 'https://hooks.example.com/from-config']]);
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('it broke');
 		$channel->close();
 
@@ -173,7 +175,7 @@ class SlackTest extends TestCase
 		$this->fakesHttp([]);
 		$this->setConfig('monolog', ['slack' => false]);
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('not posted');
 		$channel->close();
 
@@ -185,7 +187,7 @@ class SlackTest extends TestCase
 		$this->fakesHttp([]);
 		$this->setOption('monologSlack', ['enabled' => true, 'webhook' => 'http://hooks.slack.com/services/x']);
 
-		$channel = $this->app()['monolog']->channel('myaddon');
+		$channel = $this->channel('myaddon');
 		$channel->error('not posted');
 		$channel->close();
 
@@ -197,18 +199,43 @@ class SlackTest extends TestCase
 		$this->fakesHttp([new Response(200, [], 'ok')]);
 		$this->setConfig('monolog', ['slack' => ['channels' => ['myaddon' => 'warning']]]);
 
-		$monolog = $this->app()['monolog'];
+		$monolog = $this->monolog();
 		$monolog->channel('another')->warning('not posted');
 		$monolog->channel('myaddon')->warning('posted');
-		$monolog->channel('myaddon')->close();
+		$this->channel('myaddon')->close();
 
 		$this->assertHttpRequestSentTimes(1);
 		$this->assertSame('1 log record from example.com', $this->payload(0)['text']);
 	}
 
-	/** @return array<string, mixed> the JSON body of one request sent */
+	/**
+	 * The JSON body of one request sent, failing the test if it is not Slack's shape.
+	 *
+	 * @return array{text: string, attachments: list<array<mixed>>}
+	 */
 	private function payload(int $index): array
 	{
-		return json_decode((string) $this->getHttpRequests()[$index]->getBody(), true);
+		return $this->slackShape(json_decode((string) $this->getHttpRequests()[$index]->getBody(), true));
+	}
+
+	/**
+	 * @param mixed $payload
+	 * @return array{text: string, attachments: list<array<mixed>>}
+	 */
+	private function slackShape($payload): array
+	{
+		$this->assertIsArray($payload);
+		$this->assertIsString($payload['text']);
+		$this->assertIsArray($payload['attachments']);
+		$this->assertTrue(array_is_list($payload['attachments']));
+
+		$attachments = [];
+		foreach ($payload['attachments'] AS $attachment)
+		{
+			$this->assertIsArray($attachment);
+			$attachments[] = $attachment;
+		}
+
+		return ['text' => $payload['text'], 'attachments' => $attachments];
 	}
 }

@@ -23,6 +23,8 @@ use Monolog\Handler\HandlerInterface;
  * context; and a record logged while the batch is being sent is dropped with the buffer, so a
  * transport that logs its own sends cannot feed back. Untyped records, for Monolog 2 and 3 alike -
  * see LazyHandler.
+ *
+ * @phpstan-import-type Record from \Monolog\Logger
  */
 class DeduplicatingHandler implements HandlerInterface
 {
@@ -34,7 +36,7 @@ class DeduplicatingHandler implements HandlerInterface
 
 	private int $time;
 
-	/** @var array<int, array<string, mixed>|\ArrayAccess<string, mixed>> the records waiting for the send, either Monolog's shape */
+	/** @var array<int, Record> the records waiting for the send, either Monolog's shape */
 	private array $buffer = [];
 
 	private bool $initialized = false;
@@ -123,7 +125,7 @@ class DeduplicatingHandler implements HandlerInterface
 	/**
 	 * What makes a record the same record as an earlier one.
 	 *
-	 * @param array<string, mixed>|\ArrayAccess<string, mixed> $record a Monolog 2 array or a Monolog 3 LogRecord
+	 * @param Record $record a Monolog 2 array or a Monolog 3 LogRecord
 	 */
 	public static function key($record): string
 	{

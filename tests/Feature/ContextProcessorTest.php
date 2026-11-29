@@ -26,9 +26,10 @@ class ContextProcessorTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['format' => 'json']]);
 
-		$this->app()['monolog']->channel('myaddon')->error('where was this');
+		$this->monolog()->channel('myaddon')->error('where was this');
 
-		$extra = json_decode($this->logLines()[0], true)['extra'];
+		$extra = $this->jsonLine($this->logLines()[0])['extra'];
+		$this->assertIsArray($extra);
 		$this->assertSame(ContextProcessor::SCHEMA, $extra['schema']);
 		$this->assertSame('forum.example.com', $extra['site']);
 		$this->assertArrayHasKey('app', $extra);
@@ -38,9 +39,11 @@ class ContextProcessorTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['format' => 'json'], 'site' => 'examplecom']);
 
-		$this->app()['monolog']->channel('myaddon')->error('renamed');
+		$this->monolog()->channel('myaddon')->error('renamed');
 
-		$this->assertSame('examplecom', json_decode($this->logLines()[0], true)['extra']['site']);
+		$extra = $this->jsonLine($this->logLines()[0])['extra'];
+		$this->assertIsArray($extra);
+		$this->assertSame('examplecom', $extra['site']);
 	}
 
 	/** @return array<string, array{string, string}> */
@@ -67,7 +70,7 @@ class ContextProcessorTest extends TestCase
 	{
 		$this->setOption('monologAddRequestId', false);
 
-		$this->app()['monolog']->channel('myaddon')->error('as before');
+		$this->monolog()->channel('myaddon')->error('as before');
 
 		$this->assertStringEndsWith('myaddon.ERROR: as before [] []', $this->logLines()[0]);
 	}

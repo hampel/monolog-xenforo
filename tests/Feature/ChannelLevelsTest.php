@@ -29,8 +29,8 @@ class ChannelLevelsTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['channels' => ['myaddon' => 'debug']]]);
 
-		$this->app()['monolog']->channel('myaddon')->debug('traced');
-		$this->app()['monolog']->channel('another')->debug('still quiet');
+		$this->channel('myaddon')->debug('traced');
+		$this->channel('another')->debug('still quiet');
 
 		$lines = $this->logLines();
 		$this->assertCount(1, $lines);
@@ -41,8 +41,8 @@ class ChannelLevelsTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['channels' => ['noisy' => 'error']]]);
 
-		$this->app()['monolog']->channel('noisy')->warning('not wanted');
-		$this->app()['monolog']->channel('another')->warning('wanted');
+		$this->channel('noisy')->warning('not wanted');
+		$this->channel('another')->warning('wanted');
 
 		$lines = $this->logLines();
 		$this->assertCount(1, $lines);
@@ -53,9 +53,9 @@ class ChannelLevelsTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['level' => 'error', 'channels' => ['myaddon' => 'info']]]);
 
-		$this->app()['monolog']->channel('another')->warning('below error');
-		$this->app()['monolog']->channel('another')->error('at error');
-		$this->app()['monolog']->channel('myaddon')->info('at info');
+		$this->channel('another')->warning('below error');
+		$this->channel('another')->error('at error');
+		$this->channel('myaddon')->info('at info');
 
 		$lines = $this->logLines();
 		$this->assertCount(2, $lines);
@@ -67,8 +67,8 @@ class ChannelLevelsTest extends TestCase
 	{
 		$this->setConfig('monolog', ['file' => ['channels' => ['myaddon' => 'loud', 'other' => 'debug']]]);
 
-		$this->app()['monolog']->channel('myaddon')->debug('ignored');
-		$this->app()['monolog']->channel('myaddon')->warning('kept');
+		$this->channel('myaddon')->debug('ignored');
+		$this->channel('myaddon')->warning('kept');
 
 		$lines = $this->logLines();
 		$this->assertCount(1, $lines);
@@ -77,7 +77,7 @@ class ChannelLevelsTest extends TestCase
 
 	public function test_without_channels_the_file_handler_is_not_wrapped(): void
 	{
-		$this->assertInstanceOf(StreamHandler::class, $this->app()['monolog']->container('handler.file'));
+		$this->assertInstanceOf(StreamHandler::class, $this->monolog()->container('handler.file'));
 	}
 
 	public function test_email_takes_its_own_channels(): void
@@ -89,10 +89,10 @@ class ChannelLevelsTest extends TestCase
 		]);
 		$this->setConfig('monolog', ['email' => ['channels' => ['myaddon' => 'warning']]]);
 
-		$monolog = $this->app()['monolog'];
+		$monolog = $this->monolog();
 		$monolog->channel('another')->warning('not emailed');
 		$monolog->channel('myaddon')->warning('emailed');
-		$monolog->channel('myaddon')->close();
+		$this->channel('myaddon')->close();
 
 		$this->assertMailSentTimes(1);
 		$this->assertMailSent(function ($mail)
