@@ -85,13 +85,13 @@ abstract class AbstractConfigurableOption extends AbstractOption
 		$html = '<div class="formRow-value">' . \XF::escapeString($value) . '</div>'
 			. '<div class="formRow-explain">' . $note . '</div>';
 
-		return static::html(static::getTemplater()->formRow($html, [
+		return static::getTemplater()->formRow($html, [
 			'label' => $option->title,
 			'hint' => $htmlParams['hintHtml'],
 			'explain' => $htmlParams['explainHtml'],
 			'rowclass' => $htmlParams['rowClass'] ?? '',
 			// no 'html' => listedHtml: see the class docblock
-		]));
+		]);
 	}
 
 	/**
@@ -116,16 +116,6 @@ abstract class AbstractConfigurableOption extends AbstractOption
 	protected static function verifyValue(&$value, Option $option): bool
 	{
 		return true;
-	}
-
-	/**
-	 * The templater's form helpers build their HTML as strings but declare no return type.
-	 *
-	 * @param mixed $html
-	 */
-	protected static function html($html): string
-	{
-		return is_string($html) ? $html : '';
 	}
 
 	/**
@@ -156,12 +146,12 @@ abstract class AbstractConfigurableOption extends AbstractOption
 	 */
 	protected static function renderOnOff(Option $option, array $htmlParams): string
 	{
-		return static::html(static::getTemplater()->formCheckBoxRow([], [[
+		return static::getTemplater()->formCheckBoxRow([], [[
 			'name' => $htmlParams['inputName'],
 			'value' => 1,
 			'selected' => (bool) $option->option_value,
 			'label' => $option->title,
-		]], static::rowOptions($option, $htmlParams, false)));
+		]], static::rowOptions($option, $htmlParams, false));
 	}
 
 	/**
@@ -184,13 +174,13 @@ abstract class AbstractConfigurableOption extends AbstractOption
 			'placeholder' => $placeholder,
 		]);
 
-		return static::html($templater->formCheckBoxRow([], [[
+		return $templater->formCheckBoxRow([], [[
 			'name' => "{$inputName}[{$onKey}]",
 			'value' => 1,
 			'selected' => $on,
 			'label' => $option->title,
 			'_dependent' => [$textBox],
-		]], static::rowOptions($option, $htmlParams, false)));
+		]], static::rowOptions($option, $htmlParams, false));
 	}
 
 	/**
@@ -198,10 +188,10 @@ abstract class AbstractConfigurableOption extends AbstractOption
 	 */
 	protected static function renderTextBox(Option $option, array $htmlParams): string
 	{
-		return static::html(static::getTemplater()->formTextBoxRow([
+		return static::getTemplater()->formTextBoxRow([
 			'name' => $htmlParams['inputName'],
 			'value' => $option->option_value,
-		], static::rowOptions($option, $htmlParams)));
+		], static::rowOptions($option, $htmlParams));
 	}
 
 	/**
@@ -209,11 +199,11 @@ abstract class AbstractConfigurableOption extends AbstractOption
 	 */
 	protected static function renderNumberBox(Option $option, array $htmlParams, int $min = 0): string
 	{
-		return static::html(static::getTemplater()->formNumberBoxRow([
+		return static::getTemplater()->formNumberBoxRow([
 			'name' => $htmlParams['inputName'],
 			'value' => $option->option_value,
 			'min' => $min,
-		], static::rowOptions($option, $htmlParams)));
+		], static::rowOptions($option, $htmlParams));
 	}
 
 	/**
@@ -229,9 +219,9 @@ abstract class AbstractConfigurableOption extends AbstractOption
 			$options[] = ['_type' => 'option', 'value' => $choiceValue, 'label' => $label];
 		}
 
-		return static::html(static::getTemplater()->formSelectRow([
+		return static::getTemplater()->formSelectRow([
 			'name' => $htmlParams['inputName'],
 			'value' => $value,
-		], $options, static::rowOptions($option, $htmlParams)));
+		], $options, static::rowOptions($option, $htmlParams));
 	}
 }
