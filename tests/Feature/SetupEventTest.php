@@ -17,7 +17,7 @@ class SetupEventTest extends TestCase
 		$this->setOption('monologAddVisitorExtra', false);
 	}
 
-	public function test_the_event_fires_once_however_many_channels_are_used()
+	public function test_the_event_fires_once_however_many_channels_are_used(): void
 	{
 		$this->fakesEvents();
 
@@ -28,7 +28,7 @@ class SetupEventTest extends TestCase
 		$this->assertEventFiredTimes('hampel_monolog_setup', 1);
 	}
 
-	public function test_a_listener_can_add_a_handler()
+	public function test_a_listener_can_add_a_handler(): void
 	{
 		$handler = new TestHandler();
 		$this->app()->extension()->addListener('hampel_monolog_setup',
@@ -44,7 +44,7 @@ class SetupEventTest extends TestCase
 		$this->assertCount(1, $this->logLines(), 'the default file handler is still there');
 	}
 
-	public function test_a_listener_can_remove_the_default_handlers()
+	public function test_a_listener_can_remove_the_default_handlers(): void
 	{
 		$this->app()->extension()->addListener('hampel_monolog_setup',
 			function (\XF\App $app, array &$handlers, array &$processors)
@@ -58,7 +58,7 @@ class SetupEventTest extends TestCase
 		$this->assertSame([], $this->logLines());
 	}
 
-	public function test_a_listener_can_add_a_processor()
+	public function test_a_listener_can_add_a_processor(): void
 	{
 		$this->setOption('monologAddRequestId', false);
 
@@ -81,7 +81,7 @@ class SetupEventTest extends TestCase
 		$this->assertStringContainsString('{"added":"by a listener"}', $this->logLines()[0]);
 	}
 
-	public function test_a_listener_receives_the_app()
+	public function test_a_listener_receives_the_app(): void
 	{
 		$received = null;
 		$this->app()->extension()->addListener('hampel_monolog_setup',

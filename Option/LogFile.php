@@ -15,6 +15,9 @@ class LogFile extends AbstractConfigurableOption
 {
 	public const DEFAULT_FILE = 'monolog.log';
 
+	/**
+	 * @return bool
+	 */
 	public static function isEnabled()
 	{
 		return Config::enabled('file') ?? !empty(\XF::options()->monologLogFile['enabled']);
@@ -23,6 +26,8 @@ class LogFile extends AbstractConfigurableOption
 	/**
 	 * The option's file, or the default if the stored value escapes internal_data - a value saved
 	 * before 5.0 never went through verifyOption(). Empty when file logging is off.
+	 *
+	 * @return string
 	 */
 	public static function getLogFile()
 	{
@@ -65,11 +70,17 @@ class LogFile extends AbstractConfigurableOption
 		return Config::string('file', 'path') ?? ($enabled ? (string) \XF::phrase('enabled') : null);
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderControl(Option $option, array $htmlParams): string
 	{
 		return static::renderOnOffTextBox($option, $htmlParams, 'enabled', 'logfile', self::DEFAULT_FILE);
 	}
 
+	/**
+	 * @param mixed $value
+	 */
 	protected static function verifyValue(&$value, Option $option): bool
 	{
 		$file = (string) ($value['logfile'] ?? '');

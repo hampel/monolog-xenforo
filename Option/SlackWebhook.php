@@ -47,6 +47,9 @@ class SlackWebhook extends AbstractConfigurableOption
 			&& strtolower((string) parse_url($url, PHP_URL_SCHEME)) === 'https';
 	}
 
+	/**
+	 * @param mixed $value
+	 */
 	protected static function verifyValue(&$value, Option $option): bool
 	{
 		$webhook = trim((string) ($value['webhook'] ?? ''));
@@ -61,6 +64,9 @@ class SlackWebhook extends AbstractConfigurableOption
 		return true;
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderControl(Option $option, array $htmlParams): string
 	{
 		return static::renderOnOffTextBox(

@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class XenForoMailHandlerTest extends TestCase
 {
-	public function test_a_record_is_sent_through_the_xenforo_mailer()
+	public function test_a_record_is_sent_through_the_xenforo_mailer(): void
 	{
 		$this->fakesMail();
 
@@ -30,16 +30,16 @@ class XenForoMailHandlerTest extends TestCase
 	 * the guard. In the default stack DeduplicatingHandler's buffer absorbs the record as well;
 	 * this is the case where a handler stack is assembled without one.
 	 */
-	public function test_a_record_logged_by_the_transport_while_sending_is_not_sent()
+	public function test_a_record_logged_by_the_transport_while_sending_is_not_sent(): void
 	{
 		$logger = new Logger('myaddon');
 
 		$transport = new class($logger) extends AbstractTransport
 		{
-			public $sent = 0;
-			private $logger;
+			public int $sent = 0;
+			private \Psr\Log\LoggerInterface $logger;
 
-			public function __construct($logger)
+			public function __construct(\Psr\Log\LoggerInterface $logger)
 			{
 				parent::__construct();
 				$this->logger = $logger;

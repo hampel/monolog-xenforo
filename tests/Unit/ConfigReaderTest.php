@@ -6,6 +6,7 @@ use Tests\TestCase;
 
 class ConfigReaderTest extends TestCase
 {
+	/** @return array<string, array<int, mixed>> */
 	public static function levels(): array
 	{
 		return [
@@ -20,12 +21,16 @@ class ConfigReaderTest extends TestCase
 		];
 	}
 
+	/**
+	 * @param mixed $value
+	 */
 	#[DataProvider('levels')]
-	public function test_a_level_is_read_by_name_or_number($value, $expected)
+	public function test_a_level_is_read_by_name_or_number($value, ?int $expected): void
 	{
 		$this->assertSame($expected, Config::toLevel($value));
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function sections(): array
 	{
 		return [
@@ -38,8 +43,11 @@ class ConfigReaderTest extends TestCase
 		];
 	}
 
+	/**
+	 * @param mixed $file
+	 */
 	#[DataProvider('sections')]
-	public function test_a_section_is_on_off_or_left_to_the_option($file, $expected)
+	public function test_a_section_is_on_off_or_left_to_the_option($file, ?bool $expected): void
 	{
 		if ($file !== null)
 		{
@@ -49,14 +57,14 @@ class ConfigReaderTest extends TestCase
 		$this->assertSame($expected, Config::enabled('file'));
 	}
 
-	public function test_email_is_turned_on_by_a_recipient()
+	public function test_email_is_turned_on_by_a_recipient(): void
 	{
 		$this->setConfig('monolog', ['email' => ['to' => 'a@example.com']]);
 
 		$this->assertTrue(Config::enabled('email'));
 	}
 
-	public function test_a_missing_block_reads_as_empty()
+	public function test_a_missing_block_reads_as_empty(): void
 	{
 		$this->assertSame([], Config::all());
 		$this->assertNull(Config::get('file', 'level'));

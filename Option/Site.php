@@ -22,6 +22,9 @@ class Site extends AbstractConfigurableOption
 		return Config::string('site');
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderControl(Option $option, array $htmlParams): string
 	{
 		return static::renderTextBox($option, $htmlParams);

@@ -8,6 +8,9 @@ use XF\Entity\Option;
  */
 class AddVisitorExtra extends AbstractConfigurableOption
 {
+	/**
+	 * @return bool
+	 */
 	public static function get()
 	{
 		return Config::bool('visitor') ?? (bool) \XF::options()->monologAddVisitorExtra;
@@ -20,6 +23,9 @@ class AddVisitorExtra extends AbstractConfigurableOption
 		return $value === null ? null : (string) \XF::phrase($value ? 'enabled' : 'disabled');
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderControl(Option $option, array $htmlParams): string
 	{
 		return static::renderOnOff($option, $htmlParams);

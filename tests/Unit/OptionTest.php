@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 class OptionTest extends TestCase
 {
-	public function test_the_subject_replaces_the_board_token()
+	public function test_the_subject_replaces_the_board_token(): void
 	{
 		$this->setOptions([
 			'monologEmailSubject' => 'Errors on {board}',
@@ -19,21 +19,21 @@ class OptionTest extends TestCase
 		$this->assertSame('Errors on Test Board', EmailSubject::get());
 	}
 
-	public function test_an_empty_subject_falls_back_to_monolog()
+	public function test_an_empty_subject_falls_back_to_monolog(): void
 	{
 		$this->setOption('monologEmailSubject', '');
 
 		$this->assertSame('Monolog', EmailSubject::get());
 	}
 
-	public function test_an_unset_file_level_falls_back_to_warning()
+	public function test_an_unset_file_level_falls_back_to_warning(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 0);
 
 		$this->assertSame(300, FileMinimumLogLevel::get());
 	}
 
-	public function test_an_unset_email_level_falls_back_to_error()
+	public function test_an_unset_email_level_falls_back_to_error(): void
 	{
 		$this->setOption('monologEmailMinimumLogLevel', 0);
 
@@ -44,7 +44,7 @@ class OptionTest extends TestCase
 	 * A stored number that is not a level - the select offers only levels, but a save can arrive
 	 * some other way - is the default. Monolog 3 throws building a handler at one.
 	 */
-	public function test_a_stored_number_that_is_not_a_level_falls_back_to_the_default()
+	public function test_a_stored_number_that_is_not_a_level_falls_back_to_the_default(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 123);
 		$this->setOption('monologEmailMinimumLogLevel', 123);
@@ -54,14 +54,14 @@ class OptionTest extends TestCase
 	}
 
 	/** A fresh install stores default_value verbatim, which is the string "300". */
-	public function test_a_stored_level_string_is_returned_as_a_number()
+	public function test_a_stored_level_string_is_returned_as_a_number(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', '400');
 
 		$this->assertSame(400, FileMinimumLogLevel::get());
 	}
 
-	public function test_the_option_replaces_a_number_that_is_not_a_level_with_the_default()
+	public function test_the_option_replaces_a_number_that_is_not_a_level_with_the_default(): void
 	{
 		/** @var \XF\Entity\Option $option */
 		$option = \XF::em()->find('XF:Option', 'monologEmailMinimumLogLevel');
@@ -80,14 +80,14 @@ class OptionTest extends TestCase
 	 * option_value on insert without casting - so "disabled" arrives as the string "0" until an
 	 * admin saves the options page and XenForo stores a real false.
 	 */
-	public function test_email_is_disabled_by_the_default_value_a_fresh_install_holds()
+	public function test_email_is_disabled_by_the_default_value_a_fresh_install_holds(): void
 	{
 		$this->setOption('monologSendEmail', ['enabled' => '0', 'email' => '']);
 
 		$this->assertFalse(SendEmail::isEnabled());
 	}
 
-	public function test_the_log_file_is_disabled_by_a_stored_string_zero()
+	public function test_the_log_file_is_disabled_by_a_stored_string_zero(): void
 	{
 		$this->setOption('monologLogFile', ['enabled' => '0', 'logfile' => 'monolog.log']);
 
@@ -98,7 +98,7 @@ class OptionTest extends TestCase
 	 * The table replaces Logger::getLevels(), gone in Monolog 3. Checked against whichever
 	 * Monolog is loaded - v2's list, or v3's Level enum - so neither can drift from it.
 	 */
-	public function test_the_level_table_matches_monolog()
+	public function test_the_level_table_matches_monolog(): void
 	{
 		if (method_exists(\Monolog\Logger::class, 'getLevels'))
 		{
@@ -116,6 +116,7 @@ class OptionTest extends TestCase
 		$this->assertSame($fromMonolog, FileMinimumLogLevel::LEVELS);
 	}
 
+	/** @return array<string, array{string}> */
 	public static function unsafeLogFiles(): array
 	{
 		return [
@@ -135,7 +136,7 @@ class OptionTest extends TestCase
 	 * absolute path is for config.php, which only the server owner controls.
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('unsafeLogFiles')]
-	public function test_the_option_refuses_a_path_outside_internal_data($file)
+	public function test_the_option_refuses_a_path_outside_internal_data(string $file): void
 	{
 		$option = $this->app()->finder('XF:Option')->whereId('monologLogFile')->fetchOne();
 		$value = ['enabled' => true, 'logfile' => $file];
@@ -144,7 +145,7 @@ class OptionTest extends TestCase
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('unsafeLogFiles')]
-	public function test_a_stored_path_outside_internal_data_is_not_used($file)
+	public function test_a_stored_path_outside_internal_data_is_not_used(string $file): void
 	{
 		// a value saved before 5.0 never went through verifyOption()
 		$this->setOption('monologLogFile', ['enabled' => true, 'logfile' => $file]);
@@ -152,7 +153,7 @@ class OptionTest extends TestCase
 		$this->assertSame('monolog.log', LogFile::getLogFile());
 	}
 
-	public function test_the_option_accepts_a_path_inside_internal_data()
+	public function test_the_option_accepts_a_path_inside_internal_data(): void
 	{
 		$option = $this->app()->finder('XF:Option')->whereId('monologLogFile')->fetchOne();
 		$value = ['enabled' => true, 'logfile' => 'logs/forum.log'];
@@ -161,7 +162,7 @@ class OptionTest extends TestCase
 		$this->assertSame('logs/forum.log', $value['logfile']);
 	}
 
-	public function test_the_email_address_is_empty_when_email_is_disabled()
+	public function test_the_email_address_is_empty_when_email_is_disabled(): void
 	{
 		$this->setOption('monologSendEmail', ['enabled' => false, 'email' => 'logs@example.com']);
 

@@ -31,7 +31,7 @@ class UntestedXenForoTest extends TestCase
 		parent::tearDown();
 	}
 
-	public function test_channels_still_log_on_an_untested_xenforo()
+	public function test_channels_still_log_on_an_untested_xenforo(): void
 	{
 		\XF::$versionId = MonologApi::UNTESTED_FROM + 11; // its first alpha
 
@@ -42,7 +42,7 @@ class UntestedXenForoTest extends TestCase
 		$this->assertCount(3, $this->logLines());
 	}
 
-	public function test_installing_on_an_untested_xenforo_warns()
+	public function test_installing_on_an_untested_xenforo_warns(): void
 	{
 		\XF::$versionId = MonologApi::UNTESTED_FROM + 11;
 
@@ -55,7 +55,7 @@ class UntestedXenForoTest extends TestCase
 			$warnings[0]);
 	}
 
-	public function test_installing_on_xenforo_2_3_does_not_warn()
+	public function test_installing_on_xenforo_2_3_does_not_warn(): void
 	{
 		$errors = $warnings = [];
 		$this->addOnSetup()->checkRequirements($errors, $warnings);

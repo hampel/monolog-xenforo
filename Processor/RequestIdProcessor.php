@@ -19,9 +19,9 @@ class RequestIdProcessor implements ProcessorInterface
 	private $id;
 
 	/**
-	 * @param array|\Monolog\LogRecord $record
+	 * @param array<string, mixed>|\ArrayAccess<string, mixed> $record
 	 *
-	 * @return array|\Monolog\LogRecord
+	 * @return array<string, mixed>|\ArrayAccess<string, mixed>
 	 */
 	public function __invoke($record)
 	{

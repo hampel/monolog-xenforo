@@ -21,6 +21,8 @@ class ConfigPrecedenceTest extends TestCase
 {
 	/**
 	 * [config.php block, the option and the value it is set to, the getter, expected with config]
+	 *
+	 * @return array<string, array<int, mixed>>
 	 */
 	public static function settings(): array
 	{
@@ -52,8 +54,13 @@ class ConfigPrecedenceTest extends TestCase
 		];
 	}
 
+	/**
+	 * @param mixed $expected
+	 * @param array<string, mixed> $config
+	 * @param array{string, mixed} $option the option id and its stored value
+	 */
 	#[DataProvider('settings')]
-	public function test_config_php_wins_over_the_option(array $config, array $option, callable $getter, $expected)
+	public function test_config_php_wins_over_the_option(array $config, array $option, callable $getter, $expected): void
 	{
 		$this->setOption($option[0], $option[1]);
 		$this->setConfig('monolog', $config);
@@ -61,15 +68,20 @@ class ConfigPrecedenceTest extends TestCase
 		$this->assertSame($expected, call_user_func($getter));
 	}
 
+	/**
+	 * @param mixed $expected
+	 * @param array<string, mixed> $config
+	 * @param array{string, mixed} $option the option id and its stored value
+	 */
 	#[DataProvider('settings')]
-	public function test_without_config_php_the_option_decides(array $config, array $option, callable $getter, $expected)
+	public function test_without_config_php_the_option_decides(array $config, array $option, callable $getter, $expected): void
 	{
 		$this->setOption($option[0], $option[1]);
 
 		$this->assertNotSame($expected, call_user_func($getter));
 	}
 
-	public function test_an_unusable_config_value_leaves_it_to_the_option()
+	public function test_an_unusable_config_value_leaves_it_to_the_option(): void
 	{
 		$this->setOptions(['monologFileMinimumLogLevel' => 400, 'monologLogFormat' => 'json']);
 		$this->setConfig('monolog', ['file' => ['level' => 'loud', 'format' => 'yaml']]);
@@ -78,7 +90,7 @@ class ConfigPrecedenceTest extends TestCase
 		$this->assertSame('json', LogFormat::get());
 	}
 
-	public function test_an_empty_site_falls_back_to_the_board_url_host()
+	public function test_an_empty_site_falls_back_to_the_board_url_host(): void
 	{
 		$this->setOptions(['monologSite' => '', 'boardUrl' => 'https://forum.example.com/x']);
 

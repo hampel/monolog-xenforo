@@ -36,6 +36,9 @@ class Validate extends Command
 
 	private const LEVELS = ['debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert', 'emergency'];
 
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this

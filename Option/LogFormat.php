@@ -32,6 +32,9 @@ class LogFormat extends AbstractConfigurableOption
 		return in_array($configured, self::FORMATS, true) ? self::label($configured) : null;
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderControl(Option $option, array $htmlParams): string
 	{
 		$choices = [];
@@ -43,6 +46,9 @@ class LogFormat extends AbstractConfigurableOption
 		return static::renderSelect($option, $htmlParams, $choices, $option->option_value ?: 'line');
 	}
 
+	/**
+	 * @param mixed $value
+	 */
 	protected static function verifyValue(&$value, Option $option): bool
 	{
 		if (!in_array($value, self::FORMATS, true))

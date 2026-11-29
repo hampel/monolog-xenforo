@@ -22,6 +22,7 @@ class HelperLogTest extends TestCase
 		]);
 	}
 
+	/** @return array<string, array{string, string}> */
 	public static function levels(): array
 	{
 		return [
@@ -37,7 +38,7 @@ class HelperLogTest extends TestCase
 	}
 
 	#[DataProvider('levels')]
-	public function test_each_level_method_writes_to_the_xenforo_channel_at_that_level($method, $levelName)
+	public function test_each_level_method_writes_to_the_xenforo_channel_at_that_level(string $method, string $levelName): void
 	{
 		Log::$method('a message', ['a' => 'b']);
 
@@ -47,7 +48,7 @@ class HelperLogTest extends TestCase
 		$this->assertStringContainsString("] xenforo.{$levelName}: a message {\"a\":\"b\"} []", $lines[0]);
 	}
 
-	public function test_log_takes_the_level_as_an_argument()
+	public function test_log_takes_the_level_as_an_argument(): void
 	{
 		Log::log('error', 'by argument');
 

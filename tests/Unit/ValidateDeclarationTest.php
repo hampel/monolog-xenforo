@@ -15,7 +15,7 @@ class ValidateDeclarationTest extends TestCase
 	/** The only check the API must not run: it calls config.php's factories, which are any code. */
 	private const NOT_API_SAFE = ['stack'];
 
-	public function test_it_declares_checks_for_this_add_on_only()
+	public function test_it_declares_checks_for_this_add_on_only(): void
 	{
 		$validators = $this->validators();
 
@@ -23,7 +23,7 @@ class ValidateDeclarationTest extends TestCase
 		$this->assertSame(HealthCheck::class, $validators['Hampel/Monolog']['class']);
 	}
 
-	public function test_every_check_is_declared_and_every_declaration_is_a_check()
+	public function test_every_check_is_declared_and_every_declaration_is_a_check(): void
 	{
 		$this->assertEqualsCanonicalizing($this->checkMethods(),
 			array_column($this->declared(), 'method'));
@@ -33,7 +33,7 @@ class ValidateDeclarationTest extends TestCase
 	 * The command is the other caller, and a check it does not render is one the API reports and
 	 * nobody at a shell sees. Read from the source because the calls are callables, not names.
 	 */
-	public function test_the_validate_command_renders_every_check()
+	public function test_the_validate_command_renders_every_check(): void
 	{
 		$source = (string) file_get_contents(dirname(__DIR__, 2) . '/Cli/Command/Validate.php');
 
@@ -48,7 +48,7 @@ class ValidateDeclarationTest extends TestCase
 	 * The Admin API refuses an id or label outside these, and they are the only text it returns.
 	 * It counts a label's length in bytes, so strlen, not mb_strlen.
 	 */
-	public function test_every_declared_check_meets_the_admin_api_contract()
+	public function test_every_declared_check_meets_the_admin_api_contract(): void
 	{
 		foreach ($this->declared() AS $id => $check)
 		{
@@ -63,7 +63,7 @@ class ValidateDeclarationTest extends TestCase
 	 * Which checks the API may run is a decision, so it is pinned: every check that only reads is
 	 * marked safe, and the one that runs config.php's code is not.
 	 */
-	public function test_only_the_checks_that_only_read_are_marked_safe_for_the_api()
+	public function test_only_the_checks_that_only_read_are_marked_safe_for_the_api(): void
 	{
 		$unsafe = array_keys(array_filter($this->declared(), function (array $check)
 		{
@@ -77,7 +77,7 @@ class ValidateDeclarationTest extends TestCase
 	 * What the Admin API reads from a row is its outcome, so anything but a list of three strings
 	 * with a known outcome would count wrongly there and render wrongly at the shell.
 	 */
-	public function test_every_check_returns_rows_of_outcome_label_and_detail()
+	public function test_every_check_returns_rows_of_outcome_label_and_detail(): void
 	{
 		$checks = new HealthCheck(\XF::app());
 		$outcomes = [HealthCheck::OK, HealthCheck::WARN, HealthCheck::FAIL, HealthCheck::SKIP];
@@ -105,7 +105,7 @@ class ValidateDeclarationTest extends TestCase
 	 * The detail never leaves the forum over the API, but the command prints it, so the webhook
 	 * - the one credential - must be in no row even with Slack on.
 	 */
-	public function test_no_check_puts_the_slack_webhook_in_a_row()
+	public function test_no_check_puts_the_slack_webhook_in_a_row(): void
 	{
 		$webhook = 'https://hooks.slack.example/services/T000/B000/not-a-real-secret';
 		$this->setOption('monologSlack', ['enabled' => true, 'webhook' => $webhook]);

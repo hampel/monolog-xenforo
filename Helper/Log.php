@@ -10,46 +10,92 @@ use Psr\Log\LoggerInterface;
  */
 class Log
 {
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 * @return void
+	 */
 	public static function emergency($message, array $context = [])
 	{
 		self::getMonolog()->emergency($message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 * @return void
+	 */
 	public static function alert($message, array $context = [])
 	{
 		self::getMonolog()->alert($message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 * @return void
+	 */
 	public static function critical($message, array $context = [])
 	{
 		self::getMonolog()->critical($message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 * @return void
+	 */
 	public static function error($message, array $context = [])
 	{
 		self::getMonolog()->error($message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 * @return void
+	 */
 	public static function warning($message, array $context = [])
 	{
 		self::getMonolog()->warning($message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 * @return void
+	 */
 	public static function notice($message, array $context = [])
 	{
 		self::getMonolog()->notice($message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 * @return void
+	 */
 	public static function info($message, array $context = [])
 	{
 		self::getMonolog()->info($message, $context);
 	}
 
+	/**
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 * @return void
+	 */
 	public static function debug($message, array $context = [])
 	{
 		self::getMonolog()->debug($message, $context);
 	}
 
+	/**
+	 * @param mixed $level a PSR-3 level name or Monolog's number
+	 * @param string|\Stringable $message
+	 * @param array<string, mixed> $context
+	 * @return void
+	 */
 	public static function log($level, $message, array $context = [])
 	{
 		self::getMonolog()->log($level, $message, $context);

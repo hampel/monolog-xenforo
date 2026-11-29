@@ -10,6 +10,9 @@ class EmailDeduplicationTimeout extends AbstractConfigurableOption
 {
 	protected const DEPENDS_ON = 'email';
 
+	/**
+	 * @return int seconds
+	 */
 	public static function get()
 	{
 		return self::configured() ?? \XF::options()->monologEmailDeduplicationTimeout;
@@ -22,6 +25,9 @@ class EmailDeduplicationTimeout extends AbstractConfigurableOption
 		return $seconds === null ? null : (string) $seconds;
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderControl(Option $option, array $htmlParams): string
 	{
 		return static::renderNumberBox($option, $htmlParams);

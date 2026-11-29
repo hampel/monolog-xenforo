@@ -19,7 +19,7 @@ class ConfigStackTest extends TestCase
 		$this->fakesErrors();
 	}
 
-	public function test_a_configured_handler_receives_records_alongside_the_defaults()
+	public function test_a_configured_handler_receives_records_alongside_the_defaults(): void
 	{
 		$handler = new TestHandler();
 		$this->setConfig('monolog', ['handlers' => [function () use ($handler) { return $handler; }]]);
@@ -30,7 +30,7 @@ class ConfigStackTest extends TestCase
 		$this->assertCount(1, $this->logLines(), 'the log file still receives it');
 	}
 
-	public function test_a_configured_processor_runs()
+	public function test_a_configured_processor_runs(): void
 	{
 		$this->setOption('monologAddRequestId', false);
 
@@ -51,7 +51,7 @@ class ConfigStackTest extends TestCase
 		$this->assertStringContainsString('{"from_config":true}', $this->logLines()[0]);
 	}
 
-	public function test_a_configured_formatter_replaces_the_log_file_format()
+	public function test_a_configured_formatter_replaces_the_log_file_format(): void
 	{
 		$this->setConfig('monolog', [
 			'file' => [
@@ -65,7 +65,7 @@ class ConfigStackTest extends TestCase
 		$this->assertSame(['myaddon|custom'], $this->logLines());
 	}
 
-	public function test_the_factories_are_not_called_until_the_logger_is_built()
+	public function test_the_factories_are_not_called_until_the_logger_is_built(): void
 	{
 		$factory = new \stdClass();
 		$factory->called = false;
@@ -82,7 +82,7 @@ class ConfigStackTest extends TestCase
 		$this->assertTrue($factory->called);
 	}
 
-	public function test_listeners_to_the_setup_event_see_the_configured_handlers()
+	public function test_listeners_to_the_setup_event_see_the_configured_handlers(): void
 	{
 		$configured = new TestHandler();
 		$seen = null;
@@ -99,6 +99,7 @@ class ConfigStackTest extends TestCase
 		$this->assertContains($configured, $seen);
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function badEntries(): array
 	{
 		return [
@@ -112,9 +113,11 @@ class ConfigStackTest extends TestCase
 	/**
 	 * A config.php mistake must not take logging - or every page that logs - down with it: the
 	 * entry is skipped, the rest of the stack works, and the server error log says why.
+	 *
+	 * @param mixed $entry
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('badEntries')]
-	public function test_a_bad_entry_is_skipped_and_reported($key, $entry)
+	public function test_a_bad_entry_is_skipped_and_reported(string $key, $entry): void
 	{
 		$this->setConfig('monolog', $key === 'file.formatter' ? ['file' => ['formatter' => $entry]] : [$key => [$entry]]);
 
@@ -133,7 +136,7 @@ class ConfigStackTest extends TestCase
 	 * mirrors the error log into a log channel skips rows by that prefix; one that began otherwise
 	 * would be mirrored, alerted on through the handler that just failed, and logged again.
 	 */
-	public function test_every_server_error_log_message_begins_with_the_prefix()
+	public function test_every_server_error_log_message_begins_with_the_prefix(): void
 	{
 		$calls = 0;
 		$root = dirname(__DIR__, 2);

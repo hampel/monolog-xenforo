@@ -34,6 +34,7 @@ class DeduplicatingHandler implements HandlerInterface
 
 	private int $time;
 
+	/** @var array<int, array<string, mixed>|\ArrayAccess<string, mixed>> the records waiting for the send, either Monolog's shape */
 	private array $buffer = [];
 
 	private bool $initialized = false;
@@ -121,6 +122,8 @@ class DeduplicatingHandler implements HandlerInterface
 
 	/**
 	 * What makes a record the same record as an earlier one.
+	 *
+	 * @param array<string, mixed>|\ArrayAccess<string, mixed> $record a Monolog 2 array or a Monolog 3 LogRecord
 	 */
 	public static function key($record): string
 	{

@@ -27,7 +27,7 @@ class SlackTest extends TestCase
 		]);
 	}
 
-	public function test_slack_is_off_by_default()
+	public function test_slack_is_off_by_default(): void
 	{
 		$this->fakesHttp([]);
 		$this->setOption('monologSlack', ['enabled' => false, 'webhook' => '']);
@@ -39,7 +39,7 @@ class SlackTest extends TestCase
 		$this->assertNoHttpRequestSent();
 	}
 
-	public function test_a_record_at_the_level_is_posted_when_the_channel_closes()
+	public function test_a_record_at_the_level_is_posted_when_the_channel_closes(): void
 	{
 		$this->fakesHttp([new Response(200, [], 'ok')]);
 
@@ -59,7 +59,7 @@ class SlackTest extends TestCase
 		$this->assertStringContainsString('order_id', json_encode($payload['attachments'][0]));
 	}
 
-	public function test_it_posts_with_a_short_timeout()
+	public function test_it_posts_with_a_short_timeout(): void
 	{
 		$this->fakesHttp([new Response(200, [], 'ok')]);
 
@@ -72,7 +72,7 @@ class SlackTest extends TestCase
 		$this->assertSame(3, $options['connect_timeout']);
 	}
 
-	public function test_a_record_below_the_level_is_not_posted()
+	public function test_a_record_below_the_level_is_not_posted(): void
 	{
 		$this->fakesHttp([]);
 
@@ -83,7 +83,7 @@ class SlackTest extends TestCase
 		$this->assertNoHttpRequestSent();
 	}
 
-	public function test_records_in_one_request_arrive_in_one_message()
+	public function test_records_in_one_request_arrive_in_one_message(): void
 	{
 		$this->fakesHttp([new Response(200, [], 'ok')]);
 
@@ -97,7 +97,7 @@ class SlackTest extends TestCase
 		$this->assertCount(2, $this->payload(0)['attachments']);
 	}
 
-	public function test_a_long_batch_is_cut_short_and_says_how_many_more()
+	public function test_a_long_batch_is_cut_short_and_says_how_many_more(): void
 	{
 		$handler = new XenForoSlackHandler(self::WEBHOOK, 'example.com');
 		$capture = new \Monolog\Handler\TestHandler();
@@ -116,6 +116,8 @@ class SlackTest extends TestCase
 
 	/**
 	 * Built in the test: Guzzle is XenForo's, and a data provider runs before XenForo has loaded.
+	 *
+	 * @return array<string, array{string|int}>
 	 */
 	public static function failures(): array
 	{
@@ -129,9 +131,11 @@ class SlackTest extends TestCase
 
 	/**
 	 * Guzzle names the URL in its exception messages, and the URL is the credential.
+	 *
+	 * @param string|int $failure
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('failures')]
-	public function test_a_failed_post_goes_to_the_error_log_without_the_webhook($failure)
+	public function test_a_failed_post_goes_to_the_error_log_without_the_webhook($failure): void
 	{
 		$this->fakesErrors();
 		$this->fakesHttp([$failure === 'unreachable'
@@ -149,7 +153,7 @@ class SlackTest extends TestCase
 		$this->assertStringNotContainsString('secret', $message);
 	}
 
-	public function test_config_php_sets_the_webhook_and_turns_slack_on()
+	public function test_config_php_sets_the_webhook_and_turns_slack_on(): void
 	{
 		$this->fakesHttp([new Response(200, [], 'ok')]);
 		$this->setOption('monologSlack', ['enabled' => false, 'webhook' => '']);
@@ -162,7 +166,7 @@ class SlackTest extends TestCase
 		$this->assertSame('https://hooks.example.com/from-config', (string) $this->getHttpRequests()[0]->getUri());
 	}
 
-	public function test_config_php_false_turns_slack_off()
+	public function test_config_php_false_turns_slack_off(): void
 	{
 		$this->fakesHttp([]);
 		$this->setConfig('monolog', ['slack' => false]);
@@ -174,7 +178,7 @@ class SlackTest extends TestCase
 		$this->assertNoHttpRequestSent();
 	}
 
-	public function test_a_webhook_that_is_not_https_leaves_slack_off()
+	public function test_a_webhook_that_is_not_https_leaves_slack_off(): void
 	{
 		$this->fakesHttp([]);
 		$this->setOption('monologSlack', ['enabled' => true, 'webhook' => 'http://hooks.slack.com/services/x']);
@@ -186,7 +190,7 @@ class SlackTest extends TestCase
 		$this->assertNoHttpRequestSent();
 	}
 
-	public function test_slack_takes_its_own_channels()
+	public function test_slack_takes_its_own_channels(): void
 	{
 		$this->fakesHttp([new Response(200, [], 'ok')]);
 		$this->setConfig('monolog', ['slack' => ['channels' => ['myaddon' => 'warning']]]);
@@ -200,6 +204,7 @@ class SlackTest extends TestCase
 		$this->assertSame('1 log record from example.com', $this->payload(0)['text']);
 	}
 
+	/** @return array<string, mixed> the JSON body of one request sent */
 	private function payload(int $index): array
 	{
 		return json_decode((string) $this->getHttpRequests()[$index]->getBody(), true);

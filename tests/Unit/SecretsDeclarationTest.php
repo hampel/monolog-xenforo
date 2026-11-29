@@ -16,12 +16,12 @@ class SecretsDeclarationTest extends TestCase
 
 	private const CREDENTIAL = '/key|token|secret|password|webhook/i';
 
-	public function test_it_declares_this_add_on_only()
+	public function test_it_declares_this_add_on_only(): void
 	{
 		$this->assertSame(['Hampel/Monolog'], array_keys($this->declarations()));
 	}
 
-	public function test_every_declared_secret_is_an_option_this_add_on_has()
+	public function test_every_declared_secret_is_an_option_this_add_on_has(): void
 	{
 		foreach ($this->declared()['options'] AS $path)
 		{
@@ -44,7 +44,7 @@ class SecretsDeclarationTest extends TestCase
 	 * until somebody decides. Members matter as much as ids: this add-on's one secret is the
 	 * `webhook` member of `monologSlack`, whose id reads like nothing at all.
 	 */
-	public function test_an_option_or_member_that_reads_like_a_credential_is_declared_or_decided()
+	public function test_an_option_or_member_that_reads_like_a_credential_is_declared_or_decided(): void
 	{
 		$decided = array_merge(self::NOT_SECRETS, $this->declared()['options']);
 
@@ -77,7 +77,7 @@ class SecretsDeclarationTest extends TestCase
 	 * The config.php half: the key claimed is the one the add-on reads, and the secret's path is
 	 * one the add-on actually takes a value from - proved by setting it and reading it back.
 	 */
-	public function test_the_declared_config_secret_is_where_the_add_on_reads_its_webhook()
+	public function test_the_declared_config_secret_is_where_the_add_on_reads_its_webhook(): void
 	{
 		$this->assertSame(['monolog'], array_keys($this->declared()['config']));
 		$this->assertSame(['monolog.slack.webhook'], $this->declared()['config']['monolog']);
@@ -88,6 +88,7 @@ class SecretsDeclarationTest extends TestCase
 		$this->assertSame($webhook, SlackWebhook::getWebhook());
 	}
 
+	/** @return array<string, array{options?: string[], config?: array<string, string[]>}> */
 	private function declarations(): array
 	{
 		$declarations = [];
@@ -96,11 +97,13 @@ class SecretsDeclarationTest extends TestCase
 		return $declarations;
 	}
 
+	/** @return array{options: string[], config: array<string, string[]>} */
 	private function declared(): array
 	{
 		return $this->declarations()['Hampel/Monolog'] + ['options' => [], 'config' => []];
 	}
 
+	/** @return string[] */
 	private function optionIds(): array
 	{
 		$ids = [];

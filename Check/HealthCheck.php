@@ -142,7 +142,7 @@ class HealthCheck
 		}
 
 		$level = EmailMinimumLogLevel::get();
-		$name = FileMinimumLogLevel::LEVELS[$level] ?? (string) $level;
+		$name = FileMinimumLogLevel::LEVELS[$level];
 
 		$rows = [$level < 300
 			? [self::WARN, 'email level', "{$name} - every record at {$name} or above is emailed; Error is the usual level for email"]
@@ -174,7 +174,7 @@ class HealthCheck
 		}
 
 		$level = SlackMinimumLogLevel::get();
-		$name = FileMinimumLogLevel::LEVELS[$level] ?? (string) $level;
+		$name = FileMinimumLogLevel::LEVELS[$level];
 
 		$rows = [$level < 300
 			? [self::WARN, 'slack level', "{$name} - every record at {$name} or above is posted; Error is the usual level for Slack"]
@@ -332,6 +332,7 @@ class HealthCheck
 
 	/**
 	 * @return array{string, string, string}
+	 * @param mixed $factory a config.php entry, which should be a callable and may not be
 	 */
 	protected function factory(string $label, $factory, ?string $type): array
 	{

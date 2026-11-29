@@ -28,7 +28,7 @@ class CommandsTest extends TestCase
 	 * way XenForo's runner does, and the list is asserted whole, so a command added with no test
 	 * fails here too.
 	 */
-	public function test_every_command_class_is_one_xenforo_can_load()
+	public function test_every_command_class_is_one_xenforo_can_load(): void
 	{
 		$commands = $this->assertConsoleCommandsLoad();
 		sort($commands);
@@ -36,7 +36,7 @@ class CommandsTest extends TestCase
 		$this->assertSame([Config::class, Validate::class], $commands);
 	}
 
-	public function test_config_shows_each_setting_and_where_it_comes_from()
+	public function test_config_shows_each_setting_and_where_it_comes_from(): void
 	{
 		$this->setConfig('monolog', ['file' => ['level' => 'error'], 'site' => 'mysite']);
 
@@ -50,7 +50,7 @@ class CommandsTest extends TestCase
 		$this->assertMatchesRegularExpression('/formatter \.+ not set/', $output);
 	}
 
-	public function test_config_writes_and_sends_nothing()
+	public function test_config_writes_and_sends_nothing(): void
 	{
 		$this->runCommand(new Config());
 
@@ -58,7 +58,7 @@ class CommandsTest extends TestCase
 		$this->assertNoMailSent();
 	}
 
-	public function test_validate_unattended_skips_the_sweep_and_sends_nothing()
+	public function test_validate_unattended_skips_the_sweep_and_sends_nothing(): void
 	{
 		$this->setOption('monologSendEmail', ['enabled' => true, 'email' => 'logs@example.com']);
 
@@ -74,7 +74,7 @@ class CommandsTest extends TestCase
 	 * The count is the check: at Warning, five of the eight levels belong in the file - warning,
 	 * error, critical, alert and emergency.
 	 */
-	public function test_the_sweep_proves_the_file_level()
+	public function test_the_sweep_proves_the_file_level(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 300); // Warning
 
@@ -89,6 +89,7 @@ class CommandsTest extends TestCase
 		}
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function formats(): array
 	{
 		return ['line' => ['line'], 'json' => ['json']];
@@ -100,7 +101,7 @@ class CommandsTest extends TestCase
 	 * the sweep's own records are counted, and the other line is reported rather than counted.
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('formats')]
-	public function test_another_record_quoting_the_sweep_is_not_counted($format)
+	public function test_another_record_quoting_the_sweep_is_not_counted(string $format): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 100);
 		$this->setConfig('monolog', [
@@ -130,7 +131,7 @@ class CommandsTest extends TestCase
 		$this->assertCount(9, $this->logLines(), 'the quoting record really is in the file');
 	}
 
-	public function test_a_wrong_count_shows_the_lines_that_do_not_fit()
+	public function test_a_wrong_count_shows_the_lines_that_do_not_fit(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 100);
 		$this->setConfig('monolog', ['handlers' => [function ()
@@ -147,7 +148,7 @@ class CommandsTest extends TestCase
 			'a line that does not fit is shown');
 	}
 
-	public function test_a_custom_formatter_falls_back_to_counting_mentions()
+	public function test_a_custom_formatter_falls_back_to_counting_mentions(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 100);
 		$this->setConfig('monolog', ['file' => ['formatter' => function ()
@@ -162,7 +163,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('custom formatter', $output);
 	}
 
-	public function test_the_sweep_sends_one_email_when_email_is_on()
+	public function test_the_sweep_sends_one_email_when_email_is_on(): void
 	{
 		$this->setOption('monologSendEmail', ['enabled' => true, 'email' => 'logs@example.com']);
 
@@ -173,7 +174,7 @@ class CommandsTest extends TestCase
 		$this->assertMailSentTimes(1);
 	}
 
-	public function test_an_unwritable_log_file_fails_validation()
+	public function test_an_unwritable_log_file_fails_validation(): void
 	{
 		$readOnly = $this->internalData . '/read-only';
 		mkdir($readOnly, 0555);
@@ -187,6 +188,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('Validation failed', $output);
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function emailLevels(): array
 	{
 		return [
@@ -202,7 +204,7 @@ class CommandsTest extends TestCase
 	 * nothing is the one that most needs to say the threshold is wrong.
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('emailLevels')]
-	public function test_an_email_level_below_warning_warns($level, $expected)
+	public function test_an_email_level_below_warning_warns(int $level, string $expected): void
 	{
 		$this->setOptions([
 			'monologSendEmail' => ['enabled' => true, 'email' => 'logs@example.com'],
@@ -215,14 +217,14 @@ class CommandsTest extends TestCase
 		$this->assertMatchesRegularExpression($expected, $output);
 	}
 
-	public function test_email_off_skips_the_email_level_check()
+	public function test_email_off_skips_the_email_level_check(): void
 	{
 		[$code, $output] = $this->runCommand(new Validate(), ['--unattended' => true]);
 
 		$this->assertMatchesRegularExpression('/\[    \] email level +email is off/', $output);
 	}
 
-	public function test_an_unusable_config_value_warns_and_still_passes()
+	public function test_an_unusable_config_value_warns_and_still_passes(): void
 	{
 		$this->setConfig('monolog', ['file' => ['level' => 'loud']]);
 
@@ -233,7 +235,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('Validated, with warnings', $output);
 	}
 
-	public function test_config_lists_each_sections_channel_levels()
+	public function test_config_lists_each_sections_channel_levels(): void
 	{
 		$this->setConfig('monolog', ['file' => ['channels' => ['myaddon' => 'debug', 'noisy' => 'error']]]);
 
@@ -242,7 +244,7 @@ class CommandsTest extends TestCase
 		$this->assertMatchesRegularExpression('/channels \.+ myaddon Debug, noisy Error \(config\.php\)/', $output);
 	}
 
-	public function test_a_channel_level_that_is_not_a_level_warns()
+	public function test_a_channel_level_that_is_not_a_level_warns(): void
 	{
 		$this->setConfig('monolog', ['file' => ['channels' => ['myaddon' => 'loud']]]);
 
@@ -253,7 +255,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString("'myaddon' => 'loud' is not a level", $output);
 	}
 
-	public function test_an_email_channel_below_warning_warns()
+	public function test_an_email_channel_below_warning_warns(): void
 	{
 		$this->setOptions([
 			'monologSendEmail' => ['enabled' => true, 'email' => 'logs@example.com'],
@@ -271,7 +273,7 @@ class CommandsTest extends TestCase
 	/**
 	 * The sweep writes to its own channel, so it counts against that channel's level.
 	 */
-	public function test_the_sweep_counts_against_its_own_channels_level()
+	public function test_the_sweep_counts_against_its_own_channels_level(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 300); // Warning
 		$this->setConfig('monolog', ['file' => ['channels' => ['monolog-validate' => 'debug']]]);
@@ -282,7 +284,7 @@ class CommandsTest extends TestCase
 		$this->assertStringContainsString('8 of 8 written, as expected at Debug', $output);
 	}
 
-	public function test_config_shows_the_slack_webhooks_host_and_never_the_webhook()
+	public function test_config_shows_the_slack_webhooks_host_and_never_the_webhook(): void
 	{
 		$this->setConfig('monolog', ['slack' => ['webhook' => 'https://hooks.slack.com/services/T/B/secret']]);
 
@@ -292,7 +294,7 @@ class CommandsTest extends TestCase
 		$this->assertStringNotContainsString('secret', $output);
 	}
 
-	public function test_a_slack_level_below_warning_warns()
+	public function test_a_slack_level_below_warning_warns(): void
 	{
 		$this->setOptions([
 			'monologSlack' => ['enabled' => true, 'webhook' => 'https://hooks.slack.com/services/T/B/secret'],
@@ -306,7 +308,7 @@ class CommandsTest extends TestCase
 		$this->assertStringNotContainsString('secret', $output);
 	}
 
-	public function test_a_slack_webhook_in_config_that_is_not_https_warns()
+	public function test_a_slack_webhook_in_config_that_is_not_https_warns(): void
 	{
 		$this->setConfig('monolog', ['slack' => ['webhook' => 'http://hooks.slack.com/services/T/B/x']]);
 
@@ -317,7 +319,7 @@ class CommandsTest extends TestCase
 		$this->assertMatchesRegularExpression('/\[    \] slack level +Slack is off/', $output);
 	}
 
-	public function test_the_sweep_posts_one_slack_message_when_slack_is_on()
+	public function test_the_sweep_posts_one_slack_message_when_slack_is_on(): void
 	{
 		$this->fakesHttp([new \GuzzleHttp\Psr7\Response(200, [], 'ok')]);
 		$this->setOption('monologSlack', ['enabled' => true, 'webhook' => 'https://hooks.slack.com/services/T/B/x']);
@@ -336,7 +338,7 @@ class CommandsTest extends TestCase
 	 * the process - so here the fake error handler stands in, and the [fail] is proved on a real
 	 * install instead.
 	 */
-	public function test_a_failed_slack_post_reaches_the_error_log_and_not_the_output()
+	public function test_a_failed_slack_post_reaches_the_error_log_and_not_the_output(): void
 	{
 		$this->fakesErrors();
 		$this->fakesHttp([new \GuzzleHttp\Psr7\Response(404, [], 'no_service')]);
@@ -355,7 +357,7 @@ class CommandsTest extends TestCase
 	 * XenForo 2.2's console fork throws on `gray`, which took monolog:config down there at its first
 	 * annotation. Grey goes through RendersReport::muted(), which falls back where it is missing.
 	 */
-	public function test_no_command_writes_grey_except_through_muted()
+	public function test_no_command_writes_grey_except_through_muted(): void
 	{
 		foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/Cli')) AS $file)
 		{
@@ -369,6 +371,7 @@ class CommandsTest extends TestCase
 		}
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function strictCases(): array
 	{
 		return [
@@ -387,7 +390,7 @@ class CommandsTest extends TestCase
 	 * warning is heard as 2 - and 1 still means failed, which is not the monitoring-plugin order.
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('strictCases')]
-	public function test_strict_makes_a_warning_exit_2_and_changes_nothing_else($state, $strict, $expected)
+	public function test_strict_makes_a_warning_exit_2_and_changes_nothing_else(string $state, bool $strict, int $expected): void
 	{
 		$this->fakesErrors();
 		$config = [];
@@ -406,7 +409,7 @@ class CommandsTest extends TestCase
 		$this->assertSame($expected, $code, $output);
 	}
 
-	public function test_strict_does_not_skip_the_sweep()
+	public function test_strict_does_not_skip_the_sweep(): void
 	{
 		[$code, $output] = $this->runCommand(new Validate(), ['--strict' => true]);
 
@@ -417,7 +420,7 @@ class CommandsTest extends TestCase
 	/**
 	 * Every output off is not broken, and not fine either: it used to report "[ ok ] 0 handler(s)".
 	 */
-	public function test_a_logger_with_no_handlers_is_a_warning()
+	public function test_a_logger_with_no_handlers_is_a_warning(): void
 	{
 		$this->setConfig('monolog', ['file' => false, 'email' => false, 'slack' => false]);
 
@@ -429,7 +432,7 @@ class CommandsTest extends TestCase
 		$this->assertSame(2, $strictCode);
 	}
 
-	public function test_the_deduplication_store_is_checked_when_an_alert_output_is_on()
+	public function test_the_deduplication_store_is_checked_when_an_alert_output_is_on(): void
 	{
 		$this->setOption('monologSendEmail', ['enabled' => true, 'email' => 'logs@example.com']);
 
@@ -444,7 +447,7 @@ class CommandsTest extends TestCase
 	 * the deduplication is there to prevent, and nothing says so. Logging still works, so a
 	 * warning - which --strict lets a monitor hear.
 	 */
-	public function test_an_unwritable_deduplication_store_is_a_warning()
+	public function test_an_unwritable_deduplication_store_is_a_warning(): void
 	{
 		$this->setOption('monologSendEmail', ['enabled' => true, 'email' => 'logs@example.com']);
 		$temp = \XF\Util\File::getTempDir();
@@ -459,14 +462,14 @@ class CommandsTest extends TestCase
 		$this->assertSame(2, $strictCode);
 	}
 
-	public function test_the_deduplication_check_is_skipped_with_email_and_slack_off()
+	public function test_the_deduplication_check_is_skipped_with_email_and_slack_off(): void
 	{
 		[, $output] = $this->runCommand(new Validate(), ['--unattended' => true]);
 
 		$this->assertMatchesRegularExpression('/\[    \] deduplication +email and Slack are off/', $output);
 	}
 
-	public function test_a_factory_that_builds_the_wrong_thing_fails()
+	public function test_a_factory_that_builds_the_wrong_thing_fails(): void
 	{
 		$this->setConfig('monolog', ['handlers' => [
 			function () { return new TestHandler(); },
@@ -483,7 +486,7 @@ class CommandsTest extends TestCase
 	/**
 	 * A probe that throws is a failed check, not the end of the run.
 	 */
-	public function test_a_check_that_throws_does_not_end_the_run()
+	public function test_a_check_that_throws_does_not_end_the_run(): void
 	{
 		$this->fakesErrors();
 		$this->setConfig('monolog', ['handlers' => [function () { throw new \RuntimeException('cannot connect'); }]]);
@@ -500,7 +503,11 @@ class CommandsTest extends TestCase
 		$this->assertStringStartsWith('Monolog: monolog:validate - stack: ', $logged[0]);
 	}
 
-	private function runCommand($command, array $input = []): array
+	/**
+	 * @param array<string, mixed> $input
+	 * @return array{0: int, 1: string} the exit code and the output
+	 */
+	private function runCommand(\Symfony\Component\Console\Command\Command $command, array $input = []): array
 	{
 		$tester = new CommandTester($command);
 		$code = $tester->execute($input, ['decorated' => false]);

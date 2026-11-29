@@ -11,6 +11,9 @@ class EmailSubject extends AbstractConfigurableOption
 {
 	protected const DEPENDS_ON = 'email';
 
+	/**
+	 * @return string
+	 */
 	public static function get()
 	{
 		$subject = Config::string('email', 'subject') ?? \XF::options()->monologEmailSubject;
@@ -27,6 +30,9 @@ class EmailSubject extends AbstractConfigurableOption
 		return Config::string('email', 'subject');
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderControl(Option $option, array $htmlParams): string
 	{
 		return static::renderTextBox($option, $htmlParams);

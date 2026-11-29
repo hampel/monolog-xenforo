@@ -22,7 +22,7 @@ class ContextProcessorTest extends TestCase
 		]);
 	}
 
-	public function test_json_records_carry_schema_site_and_app()
+	public function test_json_records_carry_schema_site_and_app(): void
 	{
 		$this->setConfig('monolog', ['file' => ['format' => 'json']]);
 
@@ -34,7 +34,7 @@ class ContextProcessorTest extends TestCase
 		$this->assertArrayHasKey('app', $extra);
 	}
 
-	public function test_a_configured_site_wins_over_the_board_url()
+	public function test_a_configured_site_wins_over_the_board_url(): void
 	{
 		$this->setConfig('monolog', ['file' => ['format' => 'json'], 'site' => 'examplecom']);
 
@@ -43,6 +43,7 @@ class ContextProcessorTest extends TestCase
 		$this->assertSame('examplecom', json_decode($this->logLines()[0], true)['extra']['site']);
 	}
 
+	/** @return array<string, array{string, string}> */
 	public static function boardUrls(): array
 	{
 		return [
@@ -57,12 +58,12 @@ class ContextProcessorTest extends TestCase
 	}
 
 	#[DataProvider('boardUrls')]
-	public function test_the_default_site_is_the_board_host_without_a_leading_www($url, $expected)
+	public function test_the_default_site_is_the_board_host_without_a_leading_www(string $url, string $expected): void
 	{
 		$this->assertSame($expected, ContextProcessor::siteFromBoardUrl($url));
 	}
 
-	public function test_line_records_are_unchanged()
+	public function test_line_records_are_unchanged(): void
 	{
 		$this->setOption('monologAddRequestId', false);
 
@@ -71,6 +72,7 @@ class ContextProcessorTest extends TestCase
 		$this->assertStringEndsWith('myaddon.ERROR: as before [] []', $this->logLines()[0]);
 	}
 
+	/** @return array<string, array{string, string}> */
 	public static function apps(): array
 	{
 		return [
@@ -82,17 +84,17 @@ class ContextProcessorTest extends TestCase
 	}
 
 	#[DataProvider('apps')]
-	public function test_each_xenforo_app_is_named($class, $expected)
+	public function test_each_xenforo_app_is_named(string $class, string $expected): void
 	{
 		$this->assertSame($expected, ContextProcessor::appTypeFor(\Mockery::mock($class)));
 	}
 
-	public function test_an_unknown_app_is_other()
+	public function test_an_unknown_app_is_other(): void
 	{
 		$this->assertSame('other', ContextProcessor::appTypeFor(new \stdClass()));
 	}
 
-	public function test_a_record_written_while_a_job_runs_is_from_a_job()
+	public function test_a_record_written_while_a_job_runs_is_from_a_job(): void
 	{
 		$jobs = $this->app()->jobManager();
 		(function () { $this->runningJob = ['job_id' => 1, 'execute_class' => 'XF:Cron']; })->call($jobs);
@@ -103,7 +105,7 @@ class ContextProcessorTest extends TestCase
 		$this->assertNotSame('job', ContextProcessor::appType($this->app()));
 	}
 
-	public function test_asking_for_the_app_type_does_not_build_the_job_manager()
+	public function test_asking_for_the_app_type_does_not_build_the_job_manager(): void
 	{
 		$this->app()->container()->decache('job.manager');
 

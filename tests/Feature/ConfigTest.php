@@ -18,14 +18,14 @@ class ConfigTest extends TestCase
 		$this->setOption('monologAddVisitorExtra', false);
 	}
 
-	public function test_without_a_config_block_the_option_decides()
+	public function test_without_a_config_block_the_option_decides(): void
 	{
 		$this->app()['monolog']->channel('myaddon')->error('from the option');
 
 		$this->assertCount(1, $this->logLines('monolog.log'));
 	}
 
-	public function test_a_configured_absolute_file_is_used_as_given()
+	public function test_a_configured_absolute_file_is_used_as_given(): void
 	{
 		$this->setConfig('monolog', ['file' => ['path' => $this->internalData . '/absolute/app.log']]);
 
@@ -35,7 +35,7 @@ class ConfigTest extends TestCase
 		$this->assertCount(1, $this->logLines('absolute/app.log'));
 	}
 
-	public function test_a_configured_relative_file_is_inside_internal_data()
+	public function test_a_configured_relative_file_is_inside_internal_data(): void
 	{
 		$this->setConfig('monolog', ['file' => ['path' => 'logs/app.log']]);
 
@@ -44,7 +44,7 @@ class ConfigTest extends TestCase
 		$this->assertCount(1, $this->logLines('logs/app.log'));
 	}
 
-	public function test_the_configured_file_wins_over_a_disabled_option()
+	public function test_the_configured_file_wins_over_a_disabled_option(): void
 	{
 		$this->setOption('monologLogFile', ['enabled' => false, 'logfile' => 'monolog.log']);
 		$this->setConfig('monolog', ['file' => ['path' => 'app.log']]);
@@ -54,7 +54,7 @@ class ConfigTest extends TestCase
 		$this->assertCount(1, $this->logLines('app.log'));
 	}
 
-	public function test_a_configured_false_turns_the_file_off()
+	public function test_a_configured_false_turns_the_file_off(): void
 	{
 		$this->setConfig('monolog', ['file' => false]);
 
@@ -63,7 +63,7 @@ class ConfigTest extends TestCase
 		$this->assertSame([], $this->logLines('monolog.log'));
 	}
 
-	public function test_json_format_writes_one_monolog_record_per_line()
+	public function test_json_format_writes_one_monolog_record_per_line(): void
 	{
 		$this->setConfig('monolog', ['file' => ['format' => 'json']]);
 		$this->setOption('monologAddVisitorExtra', true);
@@ -86,7 +86,7 @@ class ConfigTest extends TestCase
 		$this->assertArrayHasKey('visitor', $record['extra']);
 	}
 
-	public function test_an_exception_in_json_carries_its_stack_trace()
+	public function test_an_exception_in_json_carries_its_stack_trace(): void
 	{
 		$this->setConfig('monolog', ['file' => ['format' => 'json']]);
 
@@ -96,7 +96,7 @@ class ConfigTest extends TestCase
 		$this->assertArrayHasKey('trace', $record['context']['exception']);
 	}
 
-	public function test_an_unknown_format_falls_back_to_line()
+	public function test_an_unknown_format_falls_back_to_line(): void
 	{
 		$this->setConfig('monolog', ['file' => ['format' => 'yaml']]);
 

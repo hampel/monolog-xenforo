@@ -6,6 +6,9 @@ use Hampel\Monolog\SubContainer\MonologApi;
 
 class Listener
 {
+	/**
+	 * @return void
+	 */
 	public static function appSetup(App $app)
 	{
 		$container = $app->container();
@@ -17,6 +20,9 @@ class Listener
 		};
 	}
 
+	/**
+	 * @return void
+	 */
 	public static function appAdminSetup(App $app)
 	{
 		$container = $app->container();
@@ -41,7 +47,8 @@ class Listener
 	 * switch. `config.php`'s handlers, processors and formatter are closures, which the Admin API
 	 * withholds as unrepresentable, so a key built into one cannot be read either way.
 	 *
-	 * @param array $declarations add-on id => ['options' => [...], 'config' => [...]]
+	 * @param array<string, array{options?: string[], config?: array<string, string[]>}> $declarations add-on id => ['options' => [...], 'config' => [...]]
+	 * @return void
 	 */
 	public static function adminApiRedaction(array &$declarations)
 	{
@@ -61,7 +68,8 @@ class Listener
 	 * command gives. The stack is declared without it: it calls config.php's factories, which are
 	 * arbitrary code. The level sweep is not a check here at all, since it sends.
 	 *
-	 * @param array $validators add-on id => ['class' => ..., 'checks' => [id => [...]]]
+	 * @param array<string, array{class: class-string, checks: array<string, array{label: string, method: string, api?: bool}>}> $validators add-on id => ['class' => ..., 'checks' => [id => [...]]]
+	 * @return void
 	 */
 	public static function adminApiValidate(array &$validators)
 	{

@@ -8,7 +8,7 @@ use Tests\TestCase;
  */
 class Monolog3SimulationTest extends TestCase
 {
-	public function test_the_classes_come_from_the_versions_the_run_asked_for()
+	public function test_the_classes_come_from_the_versions_the_run_asked_for(): void
 	{
 		$monolog = (new \ReflectionClass(\Monolog\Logger::class))->getFileName();
 		$psrLog = (new \ReflectionClass(\Psr\Log\LoggerInterface::class))->getFileName();

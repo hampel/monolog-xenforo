@@ -33,6 +33,9 @@ class Config extends Command
 
 	private const FROM_CONFIG = ' <fg=cyan>(config.php)</>';
 
+	/**
+	 * @return void
+	 */
 	protected function configure()
 	{
 		$this

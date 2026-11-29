@@ -18,17 +18,17 @@ class NewChannelTest extends TestCase
 		$this->setOptions(['monologAddVisitorExtra' => false, 'monologAddRequestId' => false]);
 	}
 
-	public function test_the_monolog_container_key_exists_when_the_addon_is_loaded()
+	public function test_the_monolog_container_key_exists_when_the_addon_is_loaded(): void
 	{
 		$this->assertTrue($this->app()->container()->offsetExists('monolog'));
 	}
 
-	public function test_new_channel_returns_a_psr3_logger()
+	public function test_new_channel_returns_a_psr3_logger(): void
 	{
 		$this->assertInstanceOf(LoggerInterface::class, $this->app()['monolog']->newChannel('myaddon'));
 	}
 
-	public function test_a_record_at_the_file_level_is_written_under_the_channel_name()
+	public function test_a_record_at_the_file_level_is_written_under_the_channel_name(): void
 	{
 		$this->app()['monolog']->newChannel('myaddon')->warning('something happened', ['a' => 'b']);
 
@@ -41,7 +41,7 @@ class NewChannelTest extends TestCase
 		);
 	}
 
-	public function test_a_record_below_the_file_level_is_not_written()
+	public function test_a_record_below_the_file_level_is_not_written(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 300); // WARNING
 
@@ -50,7 +50,7 @@ class NewChannelTest extends TestCase
 		$this->assertSame([], $this->logLines());
 	}
 
-	public function test_the_file_level_option_is_respected()
+	public function test_the_file_level_option_is_respected(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 100); // DEBUG
 
@@ -59,7 +59,7 @@ class NewChannelTest extends TestCase
 		$this->assertCount(1, $this->logLines());
 	}
 
-	public function test_nothing_is_written_when_the_log_file_is_disabled()
+	public function test_nothing_is_written_when_the_log_file_is_disabled(): void
 	{
 		$this->setOption('monologLogFile', ['enabled' => false, 'logfile' => 'monolog.log']);
 
@@ -68,7 +68,7 @@ class NewChannelTest extends TestCase
 		$this->assertSame([], $this->logLines());
 	}
 
-	public function test_the_log_file_name_is_relative_to_internal_data()
+	public function test_the_log_file_name_is_relative_to_internal_data(): void
 	{
 		$this->setOption('monologLogFile', ['enabled' => true, 'logfile' => 'custom.log']);
 
@@ -78,7 +78,7 @@ class NewChannelTest extends TestCase
 		$this->assertCount(1, $this->logLines('custom.log'));
 	}
 
-	public function test_each_channel_writes_under_its_own_name()
+	public function test_each_channel_writes_under_its_own_name(): void
 	{
 		$this->app()['monolog']->newChannel('first')->warning('one');
 		$this->app()['monolog']->newChannel('second')->warning('two');
@@ -90,7 +90,7 @@ class NewChannelTest extends TestCase
 		$this->assertStringContainsString('] second.WARNING: two', $lines[1]);
 	}
 
-	public function test_the_visitor_is_added_to_extra_when_enabled()
+	public function test_the_visitor_is_added_to_extra_when_enabled(): void
 	{
 		$this->setOption('monologAddVisitorExtra', true);
 		$this->actingAsMember(['user_id' => 123, 'username' => 'Visitor']);
@@ -100,7 +100,7 @@ class NewChannelTest extends TestCase
 		$this->assertStringEndsWith('{"visitor":{"userid":123,"username":"Visitor"}}', $this->logLines()[0]);
 	}
 
-	public function test_the_visitor_is_not_added_when_disabled()
+	public function test_the_visitor_is_not_added_when_disabled(): void
 	{
 		$this->actingAsMember(['user_id' => 123, 'username' => 'Visitor']);
 

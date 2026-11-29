@@ -27,14 +27,14 @@ class LazyMailTest extends TestCase
 		$this->app()->container()->decache('mailer');
 	}
 
-	public function test_creating_a_channel_does_not_build_the_mailer()
+	public function test_creating_a_channel_does_not_build_the_mailer(): void
 	{
 		$this->app()['monolog']->channel('myaddon');
 
 		$this->assertFalse($this->app()->container()->isCached('mailer'));
 	}
 
-	public function test_a_record_below_the_email_level_does_not_build_the_mailer()
+	public function test_a_record_below_the_email_level_does_not_build_the_mailer(): void
 	{
 		$channel = $this->app()['monolog']->channel('myaddon');
 		$channel->warning('only a warning');
@@ -49,7 +49,7 @@ class LazyMailTest extends TestCase
 	 * the record about the log email is logged during the send, after the deduplication handler has
 	 * taken its batch, and is cleared with the buffer. It still reaches the log file.
 	 */
-	public function test_a_transport_logging_every_send_costs_one_log_email_per_request()
+	public function test_a_transport_logging_every_send_costs_one_log_email_per_request(): void
 	{
 		$this->setOption('monologEmailMinimumLogLevel', 100); // Debug
 		$this->setOption('monologFileMinimumLogLevel', 100);
@@ -57,10 +57,11 @@ class LazyMailTest extends TestCase
 
 		$transport = new class($channel) extends AbstractTransport
 		{
-			public $subjects = [];
-			private $logger;
+			/** @var array<int, string|null> */
+			public array $subjects = [];
+			private \Psr\Log\LoggerInterface $logger;
 
-			public function __construct($logger)
+			public function __construct(\Psr\Log\LoggerInterface $logger)
 			{
 				parent::__construct();
 				$this->logger = $logger;
@@ -108,17 +109,17 @@ class LazyMailTest extends TestCase
 	 * this holds even without XenForoMailHandler's own guard - XenForoMailHandlerTest covers that,
 	 * unbuffered.
 	 */
-	public function test_a_record_logged_while_the_email_is_sending_does_not_send_again()
+	public function test_a_record_logged_while_the_email_is_sending_does_not_send_again(): void
 	{
 		$channel = $this->app()['monolog']->channel('myaddon');
 
 		// a transport that logs its own activity at ERROR, as a mail add-on reporting a failure would
 		$transport = new class($channel) extends AbstractTransport
 		{
-			public $sent = 0;
-			private $logger;
+			public int $sent = 0;
+			private \Psr\Log\LoggerInterface $logger;
 
-			public function __construct($logger)
+			public function __construct(\Psr\Log\LoggerInterface $logger)
 			{
 				parent::__construct();
 				$this->logger = $logger;

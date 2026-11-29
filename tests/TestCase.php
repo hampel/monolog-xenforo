@@ -95,6 +95,8 @@ abstract class TestCase extends BaseTestCase
 	/**
 	 * The lines written to a log file under this test's internal_data, or none if it was never
 	 * created - the stream handler only creates the file on its first write.
+	 *
+	 * @return string[]
 	 */
 	protected function logLines(string $file = 'monolog.log'): array
 	{

@@ -9,6 +9,9 @@ use XF\Entity\Option;
  */
 class AddRequestId extends AbstractConfigurableOption
 {
+	/**
+	 * @return bool
+	 */
 	public static function get()
 	{
 		return Config::bool('request_id') ?? (bool) \XF::options()->monologAddRequestId;
@@ -21,6 +24,9 @@ class AddRequestId extends AbstractConfigurableOption
 		return $value === null ? null : (string) \XF::phrase($value ? 'enabled' : 'disabled');
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderControl(Option $option, array $htmlParams): string
 	{
 		return static::renderOnOff($option, $htmlParams);

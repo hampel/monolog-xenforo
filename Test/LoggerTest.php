@@ -8,6 +8,9 @@ use Hampel\Monolog\SubContainer\MonologApi;
  */
 class LoggerTest extends AbstractTest
 {
+	/**
+	 * @return bool
+	 */
 	public function run()
 	{
 		/** @var MonologApi $monolog */

@@ -18,7 +18,7 @@ class ToolsControllerTest extends TestCase
 		]);
 	}
 
-	public function test_the_page_needs_the_option_admin_permission()
+	public function test_the_page_needs_the_option_admin_permission(): void
 	{
 		$this->actingAsMember(['is_admin' => true]);
 
@@ -27,7 +27,7 @@ class ToolsControllerTest extends TestCase
 		$this->assertReplyIsError($reply, 403);
 	}
 
-	public function test_the_page_renders_for_an_admin_with_the_permission()
+	public function test_the_page_renders_for_an_admin_with_the_permission(): void
 	{
 		$this->actingAsOptionAdmin();
 
@@ -41,7 +41,7 @@ class ToolsControllerTest extends TestCase
 		$this->assertNoTemplateErrors();
 	}
 
-	public function test_running_the_test_writes_one_message_at_every_level()
+	public function test_running_the_test_writes_one_message_at_every_level(): void
 	{
 		$this->actingAsOptionAdmin();
 
@@ -60,7 +60,7 @@ class ToolsControllerTest extends TestCase
 		}
 	}
 
-	private function actingAsOptionAdmin()
+	private function actingAsOptionAdmin(): \XF\Entity\User
 	{
 		$admin = $this->actingAsMember(['is_admin' => true]);
 		$this->setVisitorAdminPermissions($admin, ['option' => true]);

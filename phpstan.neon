@@ -4,10 +4,7 @@ includes:
     - vendor/hampel/xenforo-test-framework/extension.neon
 
 parameters:
-    # Level 6, measured 2026-11-29, asks for 359 missing types: 113 in shipped code, 246 in the
-    # tests. A record parameter must keep its docblock-only type, since a native one breaks either
-    # Monolog 2 or Monolog 3 (CLAUDE.md), and an override of a core method keeps none at all.
-    level: 5
+    level: 6
 
     paths:
         - .

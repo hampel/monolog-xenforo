@@ -50,6 +50,9 @@ class MonologApi extends AbstractSubContainer
 	/** @var LoggerInterface[] channels already handed out, by name */
 	private array $channels = [];
 
+	/**
+	 * @return void
+	 */
 	public function initialize()
 	{
 		$container = $this->container;
@@ -279,6 +282,7 @@ class MonologApi extends AbstractSubContainer
 	 * @param callable $isValid tests the built object
 	 *
 	 * @return mixed|null what the factory built, or null if it was skipped
+	 * @param mixed $factory a config.php entry, which should be a callable and may not be
 	 */
 	protected function fromConfig(string $key, $factory, callable $isValid)
 	{

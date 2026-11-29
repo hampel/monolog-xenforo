@@ -29,6 +29,8 @@ abstract class AbstractConfigurableOption extends AbstractOption
 
 	/**
 	 * The option's own control, for when config.php does not set it.
+	 *
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
 	 */
 	abstract protected static function renderControl(Option $option, array $htmlParams): string;
 
@@ -45,6 +47,10 @@ abstract class AbstractConfigurableOption extends AbstractOption
 		return static::isSectionDisabled() || static::lockedValue() !== null;
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 * @return string
+	 */
 	public static function renderOption(Option $option, array $htmlParams)
 	{
 		if (static::isSectionDisabled())
@@ -71,6 +77,7 @@ abstract class AbstractConfigurableOption extends AbstractOption
 	 * `listedHtml` that would put the option on the save list. See the class docblock.
 	 *
 	 * @param \XF\Phrase|string $note
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
 	 */
 	protected static function lockedRow(Option $option, array $htmlParams, string $value, $note): string
 	{
@@ -86,6 +93,10 @@ abstract class AbstractConfigurableOption extends AbstractOption
 		]);
 	}
 
+	/**
+	 * @param mixed $value the submitted value, replaced with the stored one when locked
+	 * @return bool
+	 */
 	public static function verifyOption(&$value, Option $option)
 	{
 		if (static::isLocked())
@@ -98,6 +109,9 @@ abstract class AbstractConfigurableOption extends AbstractOption
 		return static::verifyValue($value, $option);
 	}
 
+	/**
+	 * @param mixed $value
+	 */
 	protected static function verifyValue(&$value, Option $option): bool
 	{
 		return true;
@@ -106,6 +120,9 @@ abstract class AbstractConfigurableOption extends AbstractOption
 	/**
 	 * The row options XenForo's own renderer uses, including the `listedHtml` that puts the option
 	 * on the page's list of options to save.
+	 *
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 * @return array<string, mixed>
 	 */
 	protected static function rowOptions(Option $option, array $htmlParams, bool $withLabel = true): array
 	{
@@ -123,6 +140,9 @@ abstract class AbstractConfigurableOption extends AbstractOption
 		return $rowOptions;
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderOnOff(Option $option, array $htmlParams): string
 	{
 		return static::getTemplater()->formCheckBoxRow([], [[
@@ -133,6 +153,9 @@ abstract class AbstractConfigurableOption extends AbstractOption
 		]], static::rowOptions($option, $htmlParams, false));
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderOnOffTextBox(
 		Option $option, array $htmlParams, string $onKey, string $valueKey, string $default, string $placeholder = ''
 	): string
@@ -156,6 +179,9 @@ abstract class AbstractConfigurableOption extends AbstractOption
 		]], static::rowOptions($option, $htmlParams, false));
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderTextBox(Option $option, array $htmlParams): string
 	{
 		return static::getTemplater()->formTextBoxRow([
@@ -164,6 +190,9 @@ abstract class AbstractConfigurableOption extends AbstractOption
 		], static::rowOptions($option, $htmlParams));
 	}
 
+	/**
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 */
 	protected static function renderNumberBox(Option $option, array $htmlParams, int $min = 0): string
 	{
 		return static::getTemplater()->formNumberBoxRow([
@@ -174,7 +203,9 @@ abstract class AbstractConfigurableOption extends AbstractOption
 	}
 
 	/**
-	 * @param array $choices value => label
+	 * @param array<int|string, string|\XF\Phrase> $choices value => label
+	 * @param array<string, mixed> $htmlParams XenForo's inputName, listedHtml, hintHtml, explainHtml and the rest
+	 * @param mixed $value
 	 */
 	protected static function renderSelect(Option $option, array $htmlParams, array $choices, $value): string
 	{

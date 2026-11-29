@@ -40,6 +40,9 @@ use Hampel\Monolog\Option\FileMinimumLogLevel;
  */
 class Config
 {
+	/**
+	 * @return array<mixed> $config['monolog'], whatever config.php put there
+	 */
 	public static function all(): array
 	{
 		$config = \XF::app()->config('monolog');
@@ -49,6 +52,8 @@ class Config
 
 	/**
 	 * A top-level value, or one key within a section; null if absent.
+	 *
+	 * @return mixed whatever config.php holds there, unchecked
 	 */
 	public static function get(string $section, ?string $key = null)
 	{
@@ -147,6 +152,8 @@ class Config
 
 	/**
 	 * The `channels` entries channelLevels() leaves out - for monolog:validate to report.
+	 *
+	 * @return array<mixed>
 	 */
 	public static function invalidChannelLevels(string $section): array
 	{
@@ -161,6 +168,9 @@ class Config
 		return self::channelLevels($section)[$channel] ?? $default;
 	}
 
+	/**
+	 * @return array<mixed>
+	 */
 	private static function channels(string $section): array
 	{
 		$channels = self::get($section, 'channels');

@@ -16,7 +16,7 @@ class RequestIdTest extends TestCase
 		$this->setOption('monologAddVisitorExtra', false);
 	}
 
-	public function test_every_record_in_a_request_carries_the_same_id()
+	public function test_every_record_in_a_request_carries_the_same_id(): void
 	{
 		$monolog = $this->app()['monolog'];
 		$monolog->channel('first')->warning('one');
@@ -33,7 +33,7 @@ class RequestIdTest extends TestCase
 	 * XenForo builds the logger, and with it this processor, once per request - so another request
 	 * is another instance, with an id of its own.
 	 */
-	public function test_another_request_gets_another_id()
+	public function test_another_request_gets_another_id(): void
 	{
 		$first = new \Hampel\Monolog\Processor\RequestIdProcessor();
 		$second = new \Hampel\Monolog\Processor\RequestIdProcessor();
@@ -42,6 +42,7 @@ class RequestIdTest extends TestCase
 		$this->assertNotSame($first->id(), $second->id());
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function serverIds(): array
 	{
 		return [
@@ -51,8 +52,11 @@ class RequestIdTest extends TestCase
 		];
 	}
 
+	/**
+	 * @param array<string, string> $server
+	 */
 	#[DataProvider('serverIds')]
-	public function test_the_web_servers_id_is_used_where_there_is_one(array $server, $expected)
+	public function test_the_web_servers_id_is_used_where_there_is_one(array $server, string $expected): void
 	{
 		$this->withServer($server);
 
@@ -61,6 +65,7 @@ class RequestIdTest extends TestCase
 		$this->assertSame($expected, $this->requestId($this->logLines()[0]));
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function unsafeIds(): array
 	{
 		return [
@@ -74,7 +79,7 @@ class RequestIdTest extends TestCase
 	 * A header lands in the log, so only a value shaped like an id is trusted.
 	 */
 	#[DataProvider('unsafeIds')]
-	public function test_a_server_id_that_is_not_shaped_like_one_is_ignored($value)
+	public function test_a_server_id_that_is_not_shaped_like_one_is_ignored(string $value): void
 	{
 		$this->withServer(['HTTP_X_REQUEST_ID' => $value]);
 
@@ -84,7 +89,7 @@ class RequestIdTest extends TestCase
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}$/', $this->requestId($this->logLines()[0]));
 	}
 
-	public function test_line_records_leave_it_out_when_the_option_is_off()
+	public function test_line_records_leave_it_out_when_the_option_is_off(): void
 	{
 		$this->setOption('monologAddRequestId', false);
 
@@ -93,7 +98,7 @@ class RequestIdTest extends TestCase
 		$this->assertStringNotContainsString('request_id', $this->logLines()[0]);
 	}
 
-	public function test_json_records_carry_it_whatever_the_option()
+	public function test_json_records_carry_it_whatever_the_option(): void
 	{
 		$this->setOption('monologAddRequestId', false);
 		$this->setConfig('monolog', ['file' => ['format' => 'json']]);
@@ -103,7 +108,7 @@ class RequestIdTest extends TestCase
 		$this->assertArrayHasKey('request_id', json_decode($this->logLines()[0], true)['extra']);
 	}
 
-	public function test_config_php_can_switch_it_off()
+	public function test_config_php_can_switch_it_off(): void
 	{
 		$this->setConfig('monolog', ['request_id' => false]);
 
@@ -112,6 +117,9 @@ class RequestIdTest extends TestCase
 		$this->assertStringNotContainsString('request_id', $this->logLines()[0]);
 	}
 
+	/**
+	 * @param array<string, string> $server
+	 */
 	private function withServer(array $server): void
 	{
 		$request = new \XF\Http\Request($this->app()->inputFilterer(), [], [], [], $server);

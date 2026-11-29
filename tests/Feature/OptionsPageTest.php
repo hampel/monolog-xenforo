@@ -33,7 +33,7 @@ class OptionsPageTest extends TestCase
 		$this->setVisitorAdminPermissions($admin, ['option' => true]);
 	}
 
-	public function test_every_option_renders_its_control_when_config_php_sets_nothing()
+	public function test_every_option_renders_its_control_when_config_php_sets_nothing(): void
 	{
 		$html = $this->page();
 
@@ -51,6 +51,7 @@ class OptionsPageTest extends TestCase
 		$this->assertNoErrorsLogged();
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function locks(): array
 	{
 		return [
@@ -70,8 +71,11 @@ class OptionsPageTest extends TestCase
 		];
 	}
 
+	/**
+	 * @param array<string, mixed> $config
+	 */
 	#[DataProvider('locks')]
-	public function test_an_option_config_php_sets_shows_its_value_and_no_input(array $config, $optionId, $shown)
+	public function test_an_option_config_php_sets_shows_its_value_and_no_input(array $config, string $optionId, string $shown): void
 	{
 		$this->setConfig('monolog', $config);
 
@@ -85,6 +89,7 @@ class OptionsPageTest extends TestCase
 		$this->assertNoTemplateErrors();
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function disabledSections(): array
 	{
 		return [
@@ -107,9 +112,12 @@ class OptionsPageTest extends TestCase
 	/**
 	 * A section config.php switches off takes every option in it along: they mean nothing while it
 	 * is off, so none is offered for editing, and the rest of the page is untouched.
+	 *
+	 * @param array<string, mixed> $config
+	 * @param array<string, string> $locked option id => what the page shows
 	 */
 	#[DataProvider('disabledSections')]
-	public function test_a_section_config_php_switches_off_locks_every_option_in_it(array $config, array $locked)
+	public function test_a_section_config_php_switches_off_locks_every_option_in_it(array $config, array $locked): void
 	{
 		$this->setConfig('monolog', $config);
 
@@ -131,7 +139,7 @@ class OptionsPageTest extends TestCase
 		$this->assertNoTemplateErrors();
 	}
 
-	public function test_switching_a_section_off_on_the_options_page_locks_nothing()
+	public function test_switching_a_section_off_on_the_options_page_locks_nothing(): void
 	{
 		$this->setOptions([
 			'monologLogFile' => ['enabled' => false, 'logfile' => 'monolog.log'],
@@ -145,7 +153,7 @@ class OptionsPageTest extends TestCase
 	/**
 	 * The webhook is a credential, so a locked Slack row says it is on and never what it is.
 	 */
-	public function test_a_webhook_config_php_sets_is_never_shown()
+	public function test_a_webhook_config_php_sets_is_never_shown(): void
 	{
 		$this->setConfig('monolog', ['slack' => ['webhook' => 'https://hooks.slack.com/services/T/B/secret']]);
 
@@ -155,6 +163,7 @@ class OptionsPageTest extends TestCase
 		$this->assertStringNotContainsString('hooks.slack.com', $html);
 	}
 
+	/** @return array<string, array<int, mixed>> */
 	public static function webhooks(): array
 	{
 		return [
@@ -165,7 +174,7 @@ class OptionsPageTest extends TestCase
 	}
 
 	#[DataProvider('webhooks')]
-	public function test_enabling_slack_needs_an_https_webhook($webhook, $valid)
+	public function test_enabling_slack_needs_an_https_webhook(string $webhook, bool $valid): void
 	{
 		$option = $this->app()->em()->find('XF:Option', 'monologSlack');
 		$value = ['enabled' => true, 'webhook' => $webhook];
@@ -173,7 +182,7 @@ class OptionsPageTest extends TestCase
 		$this->assertSame($valid, \Hampel\Monolog\Option\SlackWebhook::verifyOption($value, $option));
 	}
 
-	public function test_a_save_from_elsewhere_keeps_an_option_in_a_switched_off_section()
+	public function test_a_save_from_elsewhere_keeps_an_option_in_a_switched_off_section(): void
 	{
 		$this->setConfig('monolog', ['email' => false]);
 		$option = $this->app()->em()->find('XF:Option', 'monologEmailSubject');
@@ -191,7 +200,7 @@ class OptionsPageTest extends TestCase
 	 * verifyOption() keeping the stored value - so each has its own test above and below. With
 	 * both removed the stored value is wiped, which is the trap being guarded.
 	 */
-	public function test_saving_the_page_leaves_a_locked_option_untouched()
+	public function test_saving_the_page_leaves_a_locked_option_untouched(): void
 	{
 		// stored first: once config.php sets the option, verifyOption() refuses to change it
 		$this->saveOptionRow('monologSendEmail', ['enabled' => true, 'email' => 'stored@example.com']);
@@ -205,7 +214,7 @@ class OptionsPageTest extends TestCase
 		$this->assertFalse((bool) $this->storedValue('monologAddWebExtra'), 'a listed option is saved as XenForo always has');
 	}
 
-	public function test_a_save_from_elsewhere_keeps_a_locked_option_value()
+	public function test_a_save_from_elsewhere_keeps_a_locked_option_value(): void
 	{
 		$this->setConfig('monolog', ['email' => ['to' => 'config@example.com']]);
 		$option = $this->app()->em()->find('XF:Option', 'monologSendEmail');
@@ -220,6 +229,7 @@ class OptionsPageTest extends TestCase
 		return $this->renderReply($this->dispatch('options/groups/monolog', 'admin'));
 	}
 
+	/** @return string[] the option ids on the page's save list */
 	private function listed(string $html): array
 	{
 		preg_match_all('/name="options_listed\[\]" value="([^"]+)"/', $html, $matches);
@@ -227,11 +237,17 @@ class OptionsPageTest extends TestCase
 		return $matches[1];
 	}
 
-	private function saveOptionRow(string $optionId, $value)
+	/**
+	 * @param mixed $value
+	 */
+	private function saveOptionRow(string $optionId, $value): void
 	{
 		$this->app()->repository('XF:Option')->updateOption($optionId, $value);
 	}
 
+	/**
+	 * @return mixed
+	 */
 	private function storedValue(string $optionId)
 	{
 		return $this->app()->em()->find('XF:Option', $optionId)->option_value;

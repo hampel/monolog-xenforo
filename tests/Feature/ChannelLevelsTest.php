@@ -25,7 +25,7 @@ class ChannelLevelsTest extends TestCase
 	 * On Monolog 2 the logger asks isHandling() with a level and no channel, so this also proves
 	 * the handler does not drop a record before it can see whose it is.
 	 */
-	public function test_one_channel_can_be_raised_to_debug()
+	public function test_one_channel_can_be_raised_to_debug(): void
 	{
 		$this->setConfig('monolog', ['file' => ['channels' => ['myaddon' => 'debug']]]);
 
@@ -37,7 +37,7 @@ class ChannelLevelsTest extends TestCase
 		$this->assertStringContainsString('myaddon.DEBUG: traced', $lines[0]);
 	}
 
-	public function test_one_channel_can_be_lowered()
+	public function test_one_channel_can_be_lowered(): void
 	{
 		$this->setConfig('monolog', ['file' => ['channels' => ['noisy' => 'error']]]);
 
@@ -49,7 +49,7 @@ class ChannelLevelsTest extends TestCase
 		$this->assertStringContainsString('another.WARNING: wanted', $lines[0]);
 	}
 
-	public function test_the_section_level_still_applies_to_every_other_channel()
+	public function test_the_section_level_still_applies_to_every_other_channel(): void
 	{
 		$this->setConfig('monolog', ['file' => ['level' => 'error', 'channels' => ['myaddon' => 'info']]]);
 
@@ -63,7 +63,7 @@ class ChannelLevelsTest extends TestCase
 		$this->assertStringContainsString('myaddon.INFO', $lines[1]);
 	}
 
-	public function test_an_entry_that_is_not_a_level_leaves_that_channel_at_the_section_level()
+	public function test_an_entry_that_is_not_a_level_leaves_that_channel_at_the_section_level(): void
 	{
 		$this->setConfig('monolog', ['file' => ['channels' => ['myaddon' => 'loud', 'other' => 'debug']]]);
 
@@ -75,12 +75,12 @@ class ChannelLevelsTest extends TestCase
 		$this->assertStringContainsString('myaddon.WARNING: kept', $lines[0]);
 	}
 
-	public function test_without_channels_the_file_handler_is_not_wrapped()
+	public function test_without_channels_the_file_handler_is_not_wrapped(): void
 	{
 		$this->assertInstanceOf(StreamHandler::class, $this->app()['monolog']->container('handler.file'));
 	}
 
-	public function test_email_takes_its_own_channels()
+	public function test_email_takes_its_own_channels(): void
 	{
 		$this->fakesMail();
 		$this->setOptions([
