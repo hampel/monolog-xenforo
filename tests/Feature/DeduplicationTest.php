@@ -127,6 +127,7 @@ class DeduplicationTest extends TestCase
 
 		$this->assertMailSentTimes(1);
 		$lines = file($store, FILE_IGNORE_NEW_LINES);
+		$this->assertIsArray($lines, 'the store was not written');
 		$this->assertCount(1, $lines);
 		$this->assertMatchesRegularExpression('/^\d+:[0-9a-f]{32}$/', $lines[0]);
 	}

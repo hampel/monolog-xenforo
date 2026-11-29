@@ -366,7 +366,7 @@ class CommandsTest extends TestCase
 				continue;
 			}
 
-			$source = file_get_contents($file->getPathname());
+			$source = $this->readFile($file->getPathname());
 			$this->assertSame(0, preg_match('/<fg=gr[ae]y/', $source), $file->getFilename() . ' writes <fg=gray> directly');
 		}
 	}

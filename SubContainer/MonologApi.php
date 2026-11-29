@@ -201,6 +201,8 @@ class MonologApi extends AbstractSubContainer
 
 	/**
 	 * Email, built on the first record at $level, never when a channel is created - see LazyHandler.
+	 *
+	 * @param key-of<\Hampel\Monolog\Option\FileMinimumLogLevel::LEVELS> $level
 	 */
 	private function emailHandler(int $level): HandlerInterface
 	{
@@ -227,6 +229,8 @@ class MonologApi extends AbstractSubContainer
 	/**
 	 * Slack, built on the first record at $level, and batched per request like email - so a request
 	 * that logs ten errors posts one message, and a repeat within `slack.dedup` seconds posts none.
+	 *
+	 * @param key-of<\Hampel\Monolog\Option\FileMinimumLogLevel::LEVELS> $level
 	 */
 	private function slackHandler(int $level): HandlerInterface
 	{

@@ -128,7 +128,10 @@ class RequestIdTest extends TestCase
 
 	private function requestId(string $line): string
 	{
-		$this->assertSame(1, preg_match('/"request_id":"([^"]+)"/', $line, $matches), $line);
+		if (!preg_match('/"request_id":"([^"]+)"/', $line, $matches))
+		{
+			$this->fail("no request_id in: {$line}");
+		}
 
 		return $matches[1];
 	}

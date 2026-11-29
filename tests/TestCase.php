@@ -106,7 +106,22 @@ abstract class TestCase extends BaseTestCase
 			return [];
 		}
 
-		return file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+		$lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+		$this->assertIsArray($lines, "could not read {$path}");
+
+		return $lines;
+	}
+
+	/**
+	 * A file's contents, failing the test if it cannot be read - so a missing file is never
+	 * searched as though it were empty, which every not-contains assertion would pass.
+	 */
+	protected function readFile(string $path): string
+	{
+		$contents = file_get_contents($path);
+		$this->assertIsString($contents, "could not read {$path}");
+
+		return $contents;
 	}
 
 	protected function tearDown(): void

@@ -280,7 +280,7 @@ class HealthCheck
 	public function stack(): array
 	{
 		$logger = $this->app->get('monolog')->channel('monolog-validate');
-		$handlers = method_exists($logger, 'getHandlers') ? $logger->getHandlers() : [];
+		$handlers = $logger instanceof \Monolog\Logger ? $logger->getHandlers() : [];
 		// works now and bites later: nothing is broken, and the first error on this forum is lost
 		$rows = [$handlers
 			? [self::OK, 'logger', count($handlers) . ' handler(s) on every channel']

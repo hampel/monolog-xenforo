@@ -55,8 +55,10 @@ class SlackTest extends TestCase
 		$this->assertSame(self::WEBHOOK, (string) $this->getHttpRequests()[0]->getUri());
 		$this->assertSame('1 log record from example.com', $payload['text']);
 		$this->assertCount(1, $payload['attachments']);
-		$this->assertStringContainsString('it broke', json_encode($payload['attachments'][0]));
-		$this->assertStringContainsString('order_id', json_encode($payload['attachments'][0]));
+		$attachment = json_encode($payload['attachments'][0]);
+		$this->assertIsString($attachment);
+		$this->assertStringContainsString('it broke', $attachment);
+		$this->assertStringContainsString('order_id', $attachment);
 	}
 
 	public function test_it_posts_with_a_short_timeout(): void
@@ -138,9 +140,9 @@ class SlackTest extends TestCase
 	public function test_a_failed_post_goes_to_the_error_log_without_the_webhook($failure): void
 	{
 		$this->fakesErrors();
-		$this->fakesHttp([$failure === 'unreachable'
-			? new ConnectException('cURL error 28: Connection timed out for ' . self::WEBHOOK, new Request('POST', self::WEBHOOK))
-			: new Response($failure, [], 'no_service')]);
+		$this->fakesHttp([is_int($failure)
+			? new Response($failure, [], 'no_service')
+			: new ConnectException('cURL error 28: Connection timed out for ' . self::WEBHOOK, new Request('POST', self::WEBHOOK))]);
 
 		$channel = $this->app()['monolog']->channel('myaddon');
 		$channel->error('it broke');

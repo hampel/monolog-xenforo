@@ -32,7 +32,7 @@ class SecretsDeclarationTest extends TestCase
 			// a member must be one the option actually has
 			if (isset($parts[1]))
 			{
-				$option = json_decode(file_get_contents($file), true);
+				$option = json_decode($this->readFile($file), true);
 				$this->assertContains($parts[1], $option['sub_options'],
 					"{$path} is not a member of {$parts[0]}");
 			}
@@ -58,7 +58,7 @@ class SecretsDeclarationTest extends TestCase
 			}
 
 			$file = $this->addOnRoot() . "/_output/options/{$optionId}.json";
-			$option = json_decode(file_get_contents($file), true);
+			$option = json_decode($this->readFile($file), true);
 			foreach ($option['sub_options'] ?? [] AS $member)
 			{
 				$path = "{$optionId}.{$member}";

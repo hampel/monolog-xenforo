@@ -11,6 +11,9 @@ use XF\Mail\Mailer;
  * so one handler serves both, and mail goes out through whatever transport the board is
  * configured for, with its default sender and return path. A failed send is XenForo's to handle:
  * it logs the exception to the server error log, and 2.2 queues a retry.
+ *
+ * @phpstan-import-type Level from \Monolog\Logger
+ * @phpstan-import-type LevelName from \Monolog\Logger
  */
 class XenForoMailHandler extends MailHandler
 {
@@ -28,6 +31,7 @@ class XenForoMailHandler extends MailHandler
 
 	/**
 	 * @param int|string $level
+	 * @phpstan-param Level|LevelName|\Psr\Log\LogLevel::* $level
 	 */
 	public function __construct(Mailer $mailer, string $to, string $subject, $level = Logger::ERROR, bool $bubble = true)
 	{

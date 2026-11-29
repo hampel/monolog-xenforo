@@ -105,7 +105,7 @@ class LogFile extends AbstractConfigurableOption
 			return false;
 		}
 
-		foreach (preg_split('#[/\\\\]+#', $path) AS $segment)
+		foreach (preg_split('#[/\\\\]+#', $path) ?: [] AS $segment)
 		{
 			if ($segment === '..')
 			{

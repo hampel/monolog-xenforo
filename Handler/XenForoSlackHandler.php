@@ -17,6 +17,9 @@ use Monolog\Logger;
  *
  * It extends MailHandler for the batch: behind a DeduplicatingHandler, a request's records arrive
  * together and go out as one message - send() is the only method a subclass writes.
+ *
+ * @phpstan-import-type Level from \Monolog\Logger
+ * @phpstan-import-type LevelName from \Monolog\Logger
  */
 class XenForoSlackHandler extends MailHandler
 {
@@ -34,6 +37,7 @@ class XenForoSlackHandler extends MailHandler
 
 	/**
 	 * @param int|string $level
+	 * @phpstan-param Level|LevelName|\Psr\Log\LogLevel::* $level
 	 */
 	public function __construct(string $webhook, string $site, $level = Logger::ERROR, bool $bubble = true)
 	{

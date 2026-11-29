@@ -148,7 +148,7 @@ class ConfigStackTest extends TestCase
 				continue;
 			}
 
-			$source = file_get_contents($path);
+			$source = $this->readFile($path);
 			// logError('Monolog: ...  and  logException($e, false, 'Monolog: ...
 			preg_match_all('/\\\\XF::log(?:Error\(|Exception\([^,]+,[^,]+,\s*)(["\'])(.{0,9})/', $source, $matches, PREG_SET_ORDER);
 			foreach ($matches AS $match)
@@ -168,7 +168,7 @@ class ConfigStackTest extends TestCase
 		$this->assertSame(3, $calls, 'a new call must be counted here, so it is looked at');
 		$this->assertStringContainsString(
 			'\\XF::logException($e, false, "{$this->errorLogPrefix()}',
-			file_get_contents($root . '/Cli/RendersReport.php')
+			$this->readFile($root . '/Cli/RendersReport.php')
 		);
 	}
 }

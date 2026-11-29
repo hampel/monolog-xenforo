@@ -12,6 +12,8 @@ class Monolog3SimulationTest extends TestCase
 	{
 		$monolog = (new \ReflectionClass(\Monolog\Logger::class))->getFileName();
 		$psrLog = (new \ReflectionClass(\Psr\Log\LoggerInterface::class))->getFileName();
+		$this->assertIsString($monolog, 'Monolog is not loaded from a file');
+		$this->assertIsString($psrLog, 'psr/log is not loaded from a file');
 
 		if (self::simulatingMonolog3())
 		{

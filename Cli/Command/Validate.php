@@ -239,6 +239,12 @@ class Validate extends Command
 		$own = [];
 		$others = [];
 		$handle = fopen($path, 'r');
+		if ($handle === false)
+		{
+			// unreadable as this user: nothing is counted, so the count fails rather than the sweep
+			return [[], []];
+		}
+
 		fseek($handle, $offset);
 		while (($line = fgets($handle)) !== false)
 		{
