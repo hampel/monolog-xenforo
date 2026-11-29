@@ -50,8 +50,8 @@ class ContextProcessorTest extends TestCase
 	public static function boardUrls(): array
 	{
 		return [
-			'leading www is dropped' => ['https://www.somersoft.com/', 'somersoft.com'],
-			'any other subdomain is kept' => ['https://members.rebaa.com.au/', 'members.rebaa.com.au'],
+			'leading www is dropped' => ['https://www.example.net/', 'example.net'],
+			'any other subdomain is kept' => ['https://members.example.org/', 'members.example.org'],
 			'a bare domain is unchanged' => ['https://example.com/forum', 'example.com'],
 			'www in any case' => ['https://WWW.Example.com/', 'Example.com'],
 			'a port is not part of the name' => ['http://www.example.com:8080/', 'example.com'],
