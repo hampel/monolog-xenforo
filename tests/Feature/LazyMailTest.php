@@ -96,7 +96,7 @@ class LazyMailTest extends TestCase
 		$this->assertSame(['Notification 1', 'Notification 2', 'Notification 3', 'Monolog [{board}]'],
 			array_map(function ($subject)
 			{
-				return preg_replace('/\[.*\]$/', '[{board}]', $subject);
+				return preg_replace('/\[.*\]$/', '[{board}]', (string) $subject);
 			}, $transport->subjects));
 		$this->assertCount(4, array_filter($this->logLines(), function ($line)
 		{

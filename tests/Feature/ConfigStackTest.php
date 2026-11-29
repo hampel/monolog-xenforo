@@ -96,6 +96,7 @@ class ConfigStackTest extends TestCase
 
 		$this->app()['monolog']->channel('myaddon');
 
+		$this->assertIsArray($seen, 'the setup event did not fire');
 		$this->assertContains($configured, $seen);
 	}
 

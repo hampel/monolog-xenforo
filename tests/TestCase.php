@@ -113,6 +113,17 @@ abstract class TestCase extends BaseTestCase
 	}
 
 	/**
+	 * One of this add-on's options as an entity, failing the test if the row is missing.
+	 */
+	protected function option(string $optionId): \XF\Entity\Option
+	{
+		$option = $this->app()->em()->find('XF:Option', $optionId);
+		$this->assertInstanceOf(\XF\Entity\Option::class, $option, "no option {$optionId}");
+
+		return $option;
+	}
+
+	/**
 	 * A file's contents, failing the test if it cannot be read - so a missing file is never
 	 * searched as though it were empty, which every not-contains assertion would pass.
 	 */

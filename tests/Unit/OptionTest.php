@@ -1,5 +1,6 @@
 <?php namespace Tests\Unit;
 
+use Hampel\Monolog\Option\EmailDeduplicationTimeout;
 use Hampel\Monolog\Option\EmailMinimumLogLevel;
 use Hampel\Monolog\Option\EmailSubject;
 use Hampel\Monolog\Option\FileMinimumLogLevel;
@@ -53,6 +54,14 @@ class OptionTest extends TestCase
 		$this->assertSame(400, EmailMinimumLogLevel::get());
 	}
 
+	/** A missing option row reads as null, which would be a TypeError building the email handler. */
+	public function test_a_missing_deduplication_timeout_is_the_default(): void
+	{
+		$this->setOption('monologEmailDeduplicationTimeout', null);
+
+		$this->assertSame(300, EmailDeduplicationTimeout::get());
+	}
+
 	/** A fresh install stores default_value verbatim, which is the string "300". */
 	public function test_a_stored_level_string_is_returned_as_a_number(): void
 	{
@@ -63,8 +72,7 @@ class OptionTest extends TestCase
 
 	public function test_the_option_replaces_a_number_that_is_not_a_level_with_the_default(): void
 	{
-		/** @var \XF\Entity\Option $option */
-		$option = \XF::em()->find('XF:Option', 'monologEmailMinimumLogLevel');
+		$option = $this->option('monologEmailMinimumLogLevel');
 
 		$value = 123;
 		$this->assertTrue(EmailMinimumLogLevel::verifyOption($value, $option));
@@ -138,7 +146,7 @@ class OptionTest extends TestCase
 	#[\PHPUnit\Framework\Attributes\DataProvider('unsafeLogFiles')]
 	public function test_the_option_refuses_a_path_outside_internal_data(string $file): void
 	{
-		$option = $this->app()->finder('XF:Option')->whereId('monologLogFile')->fetchOne();
+		$option = $this->option('monologLogFile');
 		$value = ['enabled' => true, 'logfile' => $file];
 
 		$this->assertFalse(LogFile::verifyOption($value, $option));
@@ -155,7 +163,7 @@ class OptionTest extends TestCase
 
 	public function test_the_option_accepts_a_path_inside_internal_data(): void
 	{
-		$option = $this->app()->finder('XF:Option')->whereId('monologLogFile')->fetchOne();
+		$option = $this->option('monologLogFile');
 		$value = ['enabled' => true, 'logfile' => 'logs/forum.log'];
 
 		$this->assertTrue(LogFile::verifyOption($value, $option));

@@ -65,6 +65,9 @@ class UntestedXenForoTest extends TestCase
 
 	private function addOnSetup(): Setup
 	{
-		return new Setup($this->app()->addOnManager()->getById('Hampel/Monolog'), $this->app());
+		$addOn = $this->app()->addOnManager()->getById('Hampel/Monolog');
+		$this->assertNotNull($addOn, 'the add-on is not on this forum');
+
+		return new Setup($addOn, $this->app());
 	}
 }

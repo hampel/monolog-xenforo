@@ -17,7 +17,7 @@ use Monolog\Handler\HandlerInterface;
  */
 class LazyHandler implements HandlerInterface
 {
-	/** @var callable */
+	/** @var callable(): HandlerInterface */
 	private $factory;
 
 	private int $level;
@@ -25,7 +25,7 @@ class LazyHandler implements HandlerInterface
 	private ?HandlerInterface $handler = null;
 
 	/**
-	 * @param callable $factory returns the HandlerInterface to delegate to
+	 * @param callable(): HandlerInterface $factory returns the handler to delegate to
 	 * @param int $level the lowest level the built handler handles; checked without building it
 	 */
 	public function __construct(callable $factory, int $level)
@@ -73,11 +73,12 @@ class LazyHandler implements HandlerInterface
 
 	public function getHandler(): HandlerInterface
 	{
-		if ($this->handler === null)
+		$handler = $this->handler;
+		if ($handler === null)
 		{
-			$this->handler = call_user_func($this->factory);
+			$handler = $this->handler = call_user_func($this->factory);
 		}
 
-		return $this->handler;
+		return $handler;
 	}
 }

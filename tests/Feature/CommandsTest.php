@@ -134,10 +134,12 @@ class CommandsTest extends TestCase
 	public function test_a_wrong_count_shows_the_lines_that_do_not_fit(): void
 	{
 		$this->setOption('monologFileMinimumLogLevel', 100);
-		$this->setConfig('monolog', ['handlers' => [function ()
+		$path = \Hampel\Monolog\Option\LogFile::path();
+		$this->assertNotNull($path, 'file logging is off');
+		$this->setConfig('monolog', ['handlers' => [function () use ($path)
 		{
 			// a second handler on the same file: every record is written twice
-			return new \Monolog\Handler\StreamHandler(\Hampel\Monolog\Option\LogFile::path(), 400);
+			return new \Monolog\Handler\StreamHandler($path, 400);
 		}]]);
 
 		[$code, $output] = $this->runCommand(new Validate());

@@ -176,7 +176,7 @@ class OptionsPageTest extends TestCase
 	#[DataProvider('webhooks')]
 	public function test_enabling_slack_needs_an_https_webhook(string $webhook, bool $valid): void
 	{
-		$option = $this->app()->em()->find('XF:Option', 'monologSlack');
+		$option = $this->option('monologSlack');
 		$value = ['enabled' => true, 'webhook' => $webhook];
 
 		$this->assertSame($valid, \Hampel\Monolog\Option\SlackWebhook::verifyOption($value, $option));
@@ -185,7 +185,7 @@ class OptionsPageTest extends TestCase
 	public function test_a_save_from_elsewhere_keeps_an_option_in_a_switched_off_section(): void
 	{
 		$this->setConfig('monolog', ['email' => false]);
-		$option = $this->app()->em()->find('XF:Option', 'monologEmailSubject');
+		$option = $this->option('monologEmailSubject');
 		$value = 'Something else';
 
 		$this->assertTrue(\Hampel\Monolog\Option\EmailSubject::verifyOption($value, $option));
@@ -217,7 +217,7 @@ class OptionsPageTest extends TestCase
 	public function test_a_save_from_elsewhere_keeps_a_locked_option_value(): void
 	{
 		$this->setConfig('monolog', ['email' => ['to' => 'config@example.com']]);
-		$option = $this->app()->em()->find('XF:Option', 'monologSendEmail');
+		$option = $this->option('monologSendEmail');
 		$value = ['enabled' => false, 'email' => 'other@example.com'];
 
 		$this->assertTrue(SendEmail::verifyOption($value, $option));
@@ -250,6 +250,6 @@ class OptionsPageTest extends TestCase
 	 */
 	private function storedValue(string $optionId)
 	{
-		return $this->app()->em()->find('XF:Option', $optionId)->option_value;
+		return $this->option($optionId)->option_value;
 	}
 }

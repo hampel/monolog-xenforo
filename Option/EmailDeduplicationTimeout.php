@@ -10,12 +10,15 @@ class EmailDeduplicationTimeout extends AbstractConfigurableOption
 {
 	protected const DEPENDS_ON = 'email';
 
+	/** The option's own default, for a forum where the option row is missing. */
+	private const DEFAULT_SECONDS = 300;
+
 	/**
 	 * @return int seconds
 	 */
 	public static function get()
 	{
-		return self::configured() ?? \XF::options()->monologEmailDeduplicationTimeout;
+		return self::configured() ?? \XF::options()->monologEmailDeduplicationTimeout ?? self::DEFAULT_SECONDS;
 	}
 
 	public static function lockedValue(): ?string
