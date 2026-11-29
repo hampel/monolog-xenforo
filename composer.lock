@@ -220,16 +220,16 @@
         },
         {
             "name": "hampel/xenforo-phpstan",
-            "version": "0.11.7",
+            "version": "0.11.8",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-phpstan.git",
-                "reference": "4ee22fa6327989c54ed7b47a674590cabda66419"
+                "reference": "87362c62e5aca34ad2244b26ec1674c6010d403b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-phpstan/zipball/4ee22fa6327989c54ed7b47a674590cabda66419",
-                "reference": "4ee22fa6327989c54ed7b47a674590cabda66419",
+                "url": "https://api.github.com/repos/hampel/xenforo-phpstan/zipball/87362c62e5aca34ad2244b26ec1674c6010d403b",
+                "reference": "87362c62e5aca34ad2244b26ec1674c6010d403b",
                 "shasum": ""
             },
             "require": {
@@ -280,21 +280,21 @@
                 "issues": "https://github.com/hampel/xenforo-phpstan/issues",
                 "source": "https://github.com/hampel/xenforo-phpstan"
             },
-            "time": "2026-11-26T15:18:35+00:00",
-            "published-time": "2026-11-26T15:23:04+00:00"
+            "time": "2026-11-29T02:05:39+00:00",
+            "published-time": "2026-11-29T02:07:34+00:00"
         },
         {
             "name": "hampel/xenforo-test-framework",
-            "version": "5.41.8",
+            "version": "5.41.9",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-test-framework.git",
-                "reference": "ad7277a8bdfc02f20b28be5689e3593459ba764e"
+                "reference": "c1b02f1dd72a8e95711fd6c7e29281846202b28d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/ad7277a8bdfc02f20b28be5689e3593459ba764e",
-                "reference": "ad7277a8bdfc02f20b28be5689e3593459ba764e",
+                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/c1b02f1dd72a8e95711fd6c7e29281846202b28d",
+                "reference": "c1b02f1dd72a8e95711fd6c7e29281846202b28d",
                 "shasum": ""
             },
             "require": {
@@ -348,8 +348,8 @@
                 "issues": "https://github.com/hampel/xenforo-test-framework/issues",
                 "source": "https://github.com/hampel/xenforo-test-framework"
             },
-            "time": "2026-11-26T15:21:48+00:00",
-            "published-time": "2026-11-26T15:22:41+00:00"
+            "time": "2026-11-28T23:10:01+00:00",
+            "published-time": "2026-11-28T23:58:27+00:00"
         },
         {
             "name": "mockery/mockery",
