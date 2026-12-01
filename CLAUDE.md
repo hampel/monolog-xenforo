@@ -381,8 +381,9 @@ pipeline reports its last command's status, and `| tail` reports 0 whatever happ
 
 **`build.json` runs `composer install --no-dev` in `_build/upload/…` only**, which strips the dev
 dependencies from what ships. It must not also run in the add-on directory itself — that would
-delete PHPUnit from the working copy on every build. It then `rm`s `phpunit.xml`, `tests/`, the
-PHPUnit cache and the dev-only markdown, and `mv`s every remaining root `*.md` to the zip root.
+delete PHPUnit from the working copy on every build. It then `rm`s `phpunit.xml`, `phpstan.neon`,
+`tests/`, the PHPUnit and PHPStan caches and the dev-only markdown, and `mv`s every remaining root
+`*.md` to the zip root.
 
 **That `mv` promotes, it does not exclude.** Any root markdown file not removed by an earlier
 `rm -fv` step ships at the top of the release zip — which includes this file and
