@@ -52,6 +52,7 @@ class SlackTest extends TestCase
 
 		$this->assertHttpRequestSentTimes(1);
 		$payload = $this->payload(0);
+		$this->assertSame('POST', $this->getHttpRequests()[0]->getMethod());
 		$this->assertSame(self::WEBHOOK, (string) $this->getHttpRequests()[0]->getUri());
 		$this->assertSame('1 log record from example.com', $payload['text']);
 		$this->assertCount(1, $payload['attachments']);

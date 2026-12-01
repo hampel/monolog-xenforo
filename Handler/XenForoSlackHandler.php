@@ -61,7 +61,7 @@ class XenForoSlackHandler extends MailHandler
 
 		try
 		{
-			\XF::app()->http()->client()->post($this->webhook, [
+			\XF::app()->http()->client()->request('POST', $this->webhook, [
 				'json' => $this->payload($records),
 				'timeout' => 5,
 				'connect_timeout' => 3,
