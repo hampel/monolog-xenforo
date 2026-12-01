@@ -57,9 +57,8 @@ class LogFile extends AbstractConfigurableOption
 		}
 
 		$internalData = \XF::app()->config('internalDataPath');
-		$path = File::canonicalizePath($file, File::canonicalizePath(is_string($internalData) ? $internalData : 'internal_data'));
 
-		return is_string($path) ? $path : null;
+		return File::canonicalizePath($file, File::canonicalizePath(is_string($internalData) ? $internalData : 'internal_data'));
 	}
 
 	public static function lockedValue(): ?string
