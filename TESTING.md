@@ -169,10 +169,13 @@ What the suite covers:
 - **`tests/Feature/SlackTest.php`** — posted through XenForo's HTTP client with a short timeout,
   one message per request, cut short past ten records, set or switched off from `config.php`, and
   an unreachable, deleted or revoked webhook logged to the server error log without its URL.
-  **The sweep's `[fail] server error log` cannot be tested here**: XenForo writes `xf_error_log`
-  only when it finds the install lock, which a temporary `internal_data` lacks, and it caches that
-  answer for the process. `CommandsTest` asserts the error reaches XenForo's error handler instead,
-  and the `[fail]` was proved on a real install.
+- **`tests/Feature/ValidateErrorLogTest.php`** — the sweep's last row against the forum's real
+  `xf_error_log`: a failed Slack post is `[fail] server error log`, exit 1, with the webhook in
+  neither the row nor the output; a clean sweep is `[ ok ]`. Every other test has the framework's
+  error fake, so this class calls `usesRealErrorLog()`, runs in a transaction, and puts an install
+  lock in its temporary `internal_data`, since XenForo writes the log only once installed. It
+  asserts the lock is seen, because XenForo caches that answer for the process, and a run where an
+  earlier test cached "not installed" must fail rather than pass with nothing written.
 - **`tests/Feature/DeduplicationTest.php`** — what counts as a repeat for email and Slack: the same
   channel, level, message and `fingerprint` or exception is one; a different one of any of those is
   not; one new record sends its whole request; and a zero timeout sends everything.

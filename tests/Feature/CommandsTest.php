@@ -336,28 +336,6 @@ class CommandsTest extends TestCase
 	}
 
 	/**
-	 * A failed post never reaches the code that logged; it goes to the server error log, which the
-	 * sweep then reports as a failure. That last step reads xf_error_log, and XenForo writes it only
-	 * when it finds the install lock - which a temporary internal_data lacks, and which it caches for
-	 * the process - so here the fake error handler stands in, and the [fail] is proved on a real
-	 * install instead.
-	 */
-	public function test_a_failed_slack_post_reaches_the_error_log_and_not_the_output(): void
-	{
-		$this->fakesErrors();
-		$this->fakesHttp([new \GuzzleHttp\Psr7\Response(404, [], 'no_service')]);
-		$this->setOption('monologSlack', ['enabled' => true, 'webhook' => 'https://hooks.slack.com/services/T/B/secret']);
-
-		[, $output] = $this->runCommand(new Validate());
-
-		$errors = $this->loggedErrorMessages();
-		$this->assertCount(1, $errors);
-		$this->assertStringStartsWith('Monolog: posting to Slack failed', $errors[0]);
-		$this->assertStringNotContainsString('secret', $errors[0]);
-		$this->assertStringNotContainsString('secret', $output);
-	}
-
-	/**
 	 * XenForo 2.2's console fork throws on `gray`, which took monolog:config down there at its first
 	 * annotation. Grey goes through RendersReport::muted(), which falls back where it is missing.
 	 */
