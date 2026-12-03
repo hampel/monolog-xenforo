@@ -285,16 +285,16 @@
         },
         {
             "name": "hampel/xenforo-test-framework",
-            "version": "5.46.0",
+            "version": "5.46.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hampel/xenforo-test-framework.git",
-                "reference": "d7aad3f37b8de774e67000159dc870f58c8ab5b9"
+                "reference": "d6ce10405fba0acb1c84787db3d66caf01aa8fa8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/d7aad3f37b8de774e67000159dc870f58c8ab5b9",
-                "reference": "d7aad3f37b8de774e67000159dc870f58c8ab5b9",
+                "url": "https://api.github.com/repos/hampel/xenforo-test-framework/zipball/d6ce10405fba0acb1c84787db3d66caf01aa8fa8",
+                "reference": "d6ce10405fba0acb1c84787db3d66caf01aa8fa8",
                 "shasum": ""
             },
             "require": {
@@ -348,8 +348,8 @@
                 "issues": "https://github.com/hampel/xenforo-test-framework/issues",
                 "source": "https://github.com/hampel/xenforo-test-framework"
             },
-            "time": "2026-12-03T01:03:26+00:00",
-            "published-time": "2026-12-03T01:08:38+00:00"
+            "time": "2026-12-03T02:57:30+00:00",
+            "published-time": "2026-12-03T03:04:26+00:00"
         },
         {
             "name": "mockery/mockery",
